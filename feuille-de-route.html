@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <title>Feuille de route — Irlande du Nord</title>
-<link rel="stylesheet" href="css/style.css?v=9">
+<link rel="stylesheet" href="css/style.css?v=18">
 <style>
   .small{color:var(--stone); font-size:0.82rem;}
   .tag.st-areserver{color:var(--amber); border-color:var(--amber);}
@@ -65,7 +65,7 @@ const ORIGINE = [
   "jour": "j11",
   "titre": "Vol Toulouse → Dublin puis route vers Belfast",
   "meta": "Départ 13h50 — Arrivée à Dublin 15h10, puis ~2h de route jusqu'à Belfast",
-  "details": "Départ groupé de Toulouse pour les deux familles.\nInstallation au logement de Belfast en fin de journée.",
+  "details": "Départ groupé de Toulouse pour les trois familles.\nInstallation au logement de Belfast en fin de journée.",
   "lien": "https://www.aerlingus.com/fr-fr/",
   "lien_texte": "Réserver sur Aer Lingus",
   "statut": "a_reserver"
@@ -108,7 +108,7 @@ const ORIGINE = [
   "jour": "j16",
   "titre": "Vol retour Dublin → Toulouse",
   "meta": "Départ 09h55 — Arrivée Toulouse 13h10 — arriver à l'aéroport 2h avant",
-  "details": "Vol retour groupé pour les deux familles.",
+  "details": "Vol retour groupé pour les trois familles.",
   "note": "Prévoir la réservation du parking aéroport (voir Budget).",
   "statut": "a_reserver"
  }
@@ -248,9 +248,9 @@ afficher();
 // Connexion à la base en ligne (si elle n'est pas joignable, la page affiche les cartes d'origine)
 (async function demarrer(){
   try{
-    P = await import("./partage.js?v=9");
+    P = await import("./partage.js?v=18");
     if (!(await P.connecter())) throw new Error("connexion impossible");
-    try{ C = await import("./cartes.js?v=9"); }catch(e){ C = null; }
+    try{ C = await import("./cartes.js?v=18"); }catch(e){ C = null; }
     editeur = P.estEditeur();
     P.installerBarre(ed => { editeur = ed; afficher(); });
     mode = "partage";
