@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <title>Visites — Irlande du Nord</title>
-<link rel="stylesheet" href="css/style.css?v=11">
+<link rel="stylesheet" href="css/style.css?v=19">
 <style>
   .small{color:var(--stone); font-size:0.82rem;}
   .tag.t-oui{color:var(--sea); border-color:var(--sea);}
@@ -72,7 +72,7 @@ const ORIGINE = [
    duree:"2h30 à 3h avec le SS Nomadic", enfants:"oui", reservation:"conseillee",
    tarif_adulte:"à partir de £24,95",
    tarif_enfant:"5-15 ans : dès £11 · moins de 5 ans : gratuit (billet à réserver quand même) · billet famille (2 adultes + 2 enfants) : dès £62",
-   description:"Musée immersif consacré au paquebot, construit sur son ancien chantier naval : 9 galeries, un Shipyard Ride (petit trajet en télécabine intérieure), et la visite du SS Nomadic à quai. Convient bien aux familles ; les enfants sensibles pourraient être marqués par la partie sur le naufrage, traitée avec retenue. Poussettes acceptées.\nPour votre groupe, prévoir environ £162 : un billet famille à £62 pour la famille N°1, et 4 billets adulte à £24,95 pour la famille N°2 — à affiner à la réservation. Tarifs 2026, à confirmer pour 2027. Horaires avril : généralement 8h50-18h00."}
+   description:"Musée immersif consacré au paquebot, construit sur son ancien chantier naval : 9 galeries, un Shipyard Ride (petit trajet en télécabine intérieure), et la visite du SS Nomadic à quai. Convient bien aux familles ; les enfants sensibles pourraient être marqués par la partie sur le naufrage, traitée avec retenue. Poussettes acceptées.\nPour votre groupe, prévoir environ £162 : un billet famille à £62 pour Thib et Jess, 3 billets adulte à £24,95 pour Tony et Aude, et 1 billet adulte à £24,95 pour David — à affiner à la réservation. Tarifs 2026, à confirmer pour 2027. Horaires avril : généralement 8h50-18h00."}
 ];
 const CHAMPS = [
   {cle:"nom", label:"Nom du site / de l'activité", type:"texte", requis:true},
@@ -189,9 +189,9 @@ afficher();
 // Connexion à la base en ligne (si elle n'est pas joignable, la page affiche les cartes d'origine)
 (async function demarrer(){
   try{
-    P = await import("./partage.js?v=11");
+    P = await import("./partage.js?v=19");
     if (!(await P.connecter())) throw new Error("connexion impossible");
-    try{ C = await import("./cartes.js?v=11"); }catch(e){ C = null; }
+    try{ C = await import("./cartes.js?v=19"); }catch(e){ C = null; }
     editeur = P.estEditeur();
     P.installerBarre(ed => { editeur = ed; afficher(); });
     mode = "partage";
