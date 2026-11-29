@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <title>Budget — Irlande du Nord</title>
-<link rel="stylesheet" href="css/style.css?v=17">
+<link rel="stylesheet" href="css/style.css?v=21">
 <style>
   .table-wrap{overflow-x:auto;}
   .table-wrap table{min-width:780px;}
@@ -48,9 +48,9 @@
 
   <div class="grid grid-4" style="margin-bottom:20px; grid-template-columns:repeat(auto-fit, minmax(170px,1fr));">
     <div class="stat"><span class="num" id="s-total">—</span><span class="label">Total chiffré à ce jour</span></div>
-    <div class="stat"><span class="num" id="s-f1">—</span><span class="label">Famille N°1</span></div>
-    <div class="stat"><span class="num" id="s-f2">—</span><span class="label">Famille N°2</span></div>
-    <div class="stat"><span class="num" id="s-f3">—</span><span class="label">Famille N°3</span></div>
+    <div class="stat"><span class="num" id="s-f1">—</span><span class="label" id="l-f1">Famille N°1</span></div>
+    <div class="stat"><span class="num" id="s-f2">—</span><span class="label" id="l-f2">Famille N°2</span></div>
+    <div class="stat"><span class="num" id="s-f3">—</span><span class="label" id="l-f3">Famille N°3</span></div>
     <div class="stat"><span class="num" id="s-pp">—</span><span class="label">Par personne (8)</span></div>
   </div>
   <div id="infos" style="margin-bottom:12px;"></div>
@@ -62,9 +62,9 @@
         <tr>
           <th>Poste</th>
           <th>Statut</th>
-          <th class="num">Famille N°1</th>
-          <th class="num">Famille N°2</th>
-          <th class="num">Famille N°3</th>
+          <th class="num" id="th-f1">Famille N°1</th>
+          <th class="num" id="th-f2">Famille N°2</th>
+          <th class="num" id="th-f3">Famille N°3</th>
           <th class="num">Total</th>
         </tr>
       </thead>
@@ -85,6 +85,7 @@
 // ======================================================================
 // prix   : tarif unitaire (null tant qu'il est inconnu)
 // devise : "EUR" ou "GBP" (les livres sont converties avec TAUX_LIVRE)
+// poste : « {f1} », « {f2} », « {f3} » sont remplacés à l'affichage par les noms des familles lus sur l'Accueil
 // q1, q2, q3 : pour la famille N°1 / N°2 / N°3
 //          - ligne normale : quantité (personnes, billets…) ; coût = tarif × quantité
 //          - ligne « partage:true » : coût réparti au prorata de ces parts (4 / 3 / 1 = nombre de personnes) ;
@@ -100,13 +101,13 @@ const LIGNES = [
   {id:"logement_belfast", cat:"Hébergement", poste:"Logement Belfast", unite:"au total", prix:null, devise:"EUR", partage:true, q1:4, q2:3, q3:1, statut:"a_chiffrer"},
   {id:"logement_dublin", cat:"Hébergement", poste:"Logement Dublin", unite:"au total", prix:null, devise:"EUR", partage:true, q1:4, q2:3, q3:1, statut:"a_chiffrer"},
 
-  {id:"titanic_f1", cat:"Visites", poste:"Titanic Belfast, famille N°1", unite:"billet famille", prix:62, devise:"GBP", q1:1, q2:0, q3:0, statut:"estime"},
-  {id:"titanic_f2", cat:"Visites", poste:"Titanic Belfast, familles N°2 et N°3", unite:"par billet", prix:24.95, devise:"GBP", q1:0, q2:3, q3:1, statut:"estime"},
+  {id:"titanic_f1", cat:"Visites", poste:"Titanic Belfast, {f1}", unite:"billet famille", prix:62, devise:"GBP", q1:1, q2:0, q3:0, statut:"estime"},
+  {id:"titanic_f2", cat:"Visites", poste:"Titanic Belfast, {f2}, {f3}", unite:"par billet", prix:24.95, devise:"GBP", q1:0, q2:3, q3:1, statut:"estime"},
 
-  {id:"passeport_adulte_f1", cat:"Démarches", poste:"Passeport adulte, famille N°1", unite:"par passeport", prix:86, devise:"EUR", q1:1, q2:0, q3:0, statut:"reserve"},
-  {id:"passeports_enfants_f1", cat:"Démarches", poste:"Passeports enfants, famille N°1", unite:"par passeport", prix:17, devise:"EUR", q1:2, q2:0, q3:0, statut:"reserve"},
-  {id:"passeports_adultes_f2", cat:"Démarches", poste:"Passeports adultes, familles N°2 et N°3", unite:"par passeport", prix:86, devise:"EUR", q1:0, q2:2, q3:1, statut:"hypothese"},
-  {id:"passeport_ado_f2", cat:"Démarches", poste:"Passeport ado (16 ans), famille N°2", unite:"par passeport", prix:42, devise:"EUR", q1:0, q2:1, q3:0, statut:"hypothese"},
+  {id:"passeport_adulte_f1", cat:"Démarches", poste:"Passeport adulte, {f1}", unite:"par passeport", prix:86, devise:"EUR", q1:1, q2:0, q3:0, statut:"reserve"},
+  {id:"passeports_enfants_f1", cat:"Démarches", poste:"Passeports enfants, {f1}", unite:"par passeport", prix:17, devise:"EUR", q1:2, q2:0, q3:0, statut:"reserve"},
+  {id:"passeports_adultes_f2", cat:"Démarches", poste:"Passeports adultes, {f2}, {f3}", unite:"par passeport", prix:86, devise:"EUR", q1:0, q2:2, q3:1, statut:"hypothese"},
+  {id:"passeport_ado_f2", cat:"Démarches", poste:"Passeport ado (16 ans), {f2}", unite:"par passeport", prix:42, devise:"EUR", q1:0, q2:1, q3:0, statut:"hypothese"},
   {id:"eta", cat:"Démarches", poste:"ETA (autorisation de voyage UK)", unite:"par personne", prix:23, devise:"EUR", q1:4, q2:3, q3:1, statut:"estime"},
   {id:"assurance", cat:"Démarches", poste:"Assurance voyage / santé", unite:"par famille", prix:null, devise:"EUR", q1:1, q2:1, q3:1, statut:"a_chiffrer"},
 
@@ -133,9 +134,17 @@ let editeur = false;     // code familial saisi ?
 let statutTemp = "";     // message ponctuel (erreur d'enregistrement…)
 let renduEnAttente = false;
 let budgetData = null;   // tarifs saisis sur le site (document « budget »)
+let accueilData = null;  // cartes de l'Accueil (document « accueil ») : leurs titres sont les noms des familles
 let logData = null;      // cartes de la page Logements (document « logements »)
 const LOG_LIGNES = {logement_belfast:"belfast", logement_dublin:"dublin"};
 
+const NOMS_DEFAUT = ["Famille N°1", "Famille N°2", "Famille N°3"];
+const nomFamille = i => {
+  const d = accueilData && accueilData["f" + (i + 1)];
+  const t = (d && typeof d === "object" && typeof d.titre === "string") ? d.titre.trim() : "";
+  return t || NOMS_DEFAUT[i];
+};
+const libelle = l => String(l.poste).replace(/\{f([123])\}/g, (m, n) => nomFamille(Number(n) - 1));
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 const fmt = n => new Intl.NumberFormat("fr-FR", {style:"currency", currency:"EUR", maximumFractionDigits:0}).format(Math.round(n));
 const fmtUnit = (prix, devise) => devise === "GBP"
@@ -238,6 +247,11 @@ function majStatut(){
 
 function afficher(){
   const r = calculer();
+  for (let i = 0; i < 3; i++){
+    const nom = nomFamille(i);
+    document.getElementById("th-f" + (i + 1)).textContent = nom;
+    document.getElementById("l-f" + (i + 1)).textContent = nom;
+  }
   const edit = (mode === "partage" && editeur);
   const a = document.activeElement;
   const memo = (a && a.dataset && a.dataset.id && a.matches(SEL_SAISIE)) ? {id:a.dataset.id, i:a.dataset.i, cls:[...a.classList].find(c => c.startsWith("in-"))} : null;
@@ -247,23 +261,24 @@ function afficher(){
   LIGNES.forEach(l => {
     if (l.cat !== cat){ cat = l.cat; html += '<tr class="cat"><td colspan="6">' + cat + '</td></tr>'; }
     const st = STATUTS[l.statut];
+    const nomL = esc(libelle(l));
     const grey = (l.statut === "hypothese");
     const tot = (l.e[0] === null) ? null : l.e[0] + l.e[1] + l.e[2];
     const calc = detailCalcul(l);
     const mont = (l.mode === "montants");
-    const menuMode = (edit && !l.auto) ? '<label class="small edit-line">Répartition <select class="in-mode" data-id="' + l.id + '" aria-label="Répartition : ' + l.poste + '"><option value="parts"' + (mont ? '' : ' selected') + '>Parts</option><option value="montants"' + (mont ? ' selected' : '') + '>Montants</option></select></label>' : '';
+    const menuMode = (edit && !l.auto) ? '<label class="small edit-line">Répartition <select class="in-mode" data-id="' + l.id + '" aria-label="Répartition : ' + nomL + '"><option value="parts"' + (mont ? '' : ' selected') + '>Parts</option><option value="montants"' + (mont ? ' selected' : '') + '>Montants</option></select></label>' : '';
     const cellFam = i => {
-      if (edit && mont) return '<td class="num"><input class="in-montant" data-id="' + l.id + '" data-i="' + i + '" inputmode="decimal" autocomplete="off" value="' + montantTexte(l.montants[i]) + '" aria-label="Montant famille N°' + (i + 1) + ' : ' + l.poste + '"> €</td>';
+      if (edit && mont) return '<td class="num"><input class="in-montant" data-id="' + l.id + '" data-i="' + i + '" inputmode="decimal" autocomplete="off" value="' + montantTexte(l.montants[i]) + '" aria-label="Montant ' + esc(nomFamille(i)) + ' : ' + nomL + '"> €</td>';
       const vide = (l.e[i] === null) || (mont ? l.montants[i] === null : l.parts[i] === 0);
       const val = vide ? '—' : (grey ? '(' + fmt(l.e[i]) + ')' : fmt(l.e[i]));
-      const champPart = (edit && !mont) ? '<label class="small edit-line">parts <input class="in-part" data-id="' + l.id + '" data-i="' + i + '" inputmode="decimal" autocomplete="off" value="' + montantTexte(l.parts[i]) + '" aria-label="Parts famille N°' + (i + 1) + ' : ' + l.poste + '"></label>' : '';
+      const champPart = (edit && !mont) ? '<label class="small edit-line">parts <input class="in-part" data-id="' + l.id + '" data-i="' + i + '" inputmode="decimal" autocomplete="off" value="' + montantTexte(l.parts[i]) + '" aria-label="Parts ' + esc(nomFamille(i)) + ' : ' + nomL + '"></label>' : '';
       return '<td class="num' + ((vide || grey) ? ' grey' : '') + '">' + val + champPart + '</td>';
     };
-    const champPrix = (edit && !l.auto && !mont) ? '<label class="small edit-line">Tarif (' + l.unite + ') <input class="in-prix" data-id="' + l.id + '" inputmode="decimal" autocomplete="off" value="' + montantTexte(l.prix) + '" aria-label="Tarif : ' + l.poste + '"> ' + (l.devise === "GBP" ? "£" : "€") + '</label>' : '';
+    const champPrix = (edit && !l.auto && !mont) ? '<label class="small edit-line">Tarif (' + l.unite + ') <input class="in-prix" data-id="' + l.id + '" inputmode="decimal" autocomplete="off" value="' + montantTexte(l.prix) + '" aria-label="Tarif : ' + nomL + '"> ' + (l.devise === "GBP" ? "£" : "€") + '</label>' : '';
     const celluleStatut = (edit && !l.auto)
-      ? '<td><select class="in-statut" data-id="' + l.id + '" aria-label="Statut : ' + l.poste + '">' + Object.keys(STATUTS).map(k => '<option value="' + k + '"' + (k === l.statut ? ' selected' : '') + '>' + STATUTS[k].label + '</option>').join("") + '</select></td>'
+      ? '<td><select class="in-statut" data-id="' + l.id + '" aria-label="Statut : ' + nomL + '">' + Object.keys(STATUTS).map(k => '<option value="' + k + '"' + (k === l.statut ? ' selected' : '') + '>' + STATUTS[k].label + '</option>').join("") + '</select></td>'
       : '<td><span class="tag ' + st.cls + '">' + st.label + '</span></td>';
-    html += '<tr><td><strong>' + l.poste + '</strong>' + (calc ? '<br><span class="small">' + calc + '</span>' : '') +
+    html += '<tr><td><strong>' + nomL + '</strong>' + (calc ? '<br><span class="small">' + calc + '</span>' : '') +
             (l.auto ? '<br><span class="small" style="color:var(--sea);">Alimenté par la page Logements : ' + esc(l.auto.join(" + ")) + '.</span>' : '') +
             (l.lien ? '<br><span class="small"><a href="' + l.lien + '" target="_blank">' + l.lienTexte + '</a></span>' : '') +
             menuMode + champPrix + '</td>' + celluleStatut +
@@ -373,7 +388,7 @@ afficher();
 // Connexion à la base en ligne (si elle n'est pas joignable, la page affiche les valeurs d'origine)
 (async function demarrer(){
   try{
-    P = await import("./partage.js?v=17");
+    P = await import("./partage.js?v=21");
     if (!(await P.connecter())) throw new Error("connexion impossible");
     editeur = P.estEditeur();
     P.installerBarre(ed => { editeur = ed; afficher(); });
@@ -392,6 +407,10 @@ afficher();
       logData = data; recalculer();
       if (enSaisie()) renduEnAttente = true; else afficher();
     }, () => { logData = null; recalculer(); afficher(); });
+    P.ecouter("accueil", data => {
+      accueilData = data;
+      if (enSaisie()) renduEnAttente = true; else afficher();
+    }, () => { accueilData = null; afficher(); });
   }catch(e){
     mode = "local"; afficher();
   }
