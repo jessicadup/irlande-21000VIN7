@@ -5,11 +5,37 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <title>Irlande du Nord — Notre voyage</title>
-<link rel="stylesheet" href="css/style.css?v=15">
+<link rel="stylesheet" href="css/style.css?v=23">
 <style>
   .btn{font:inherit; cursor:pointer; border-radius:var(--radius); padding:6px 12px; border:1px solid var(--amber); background:transparent; color:var(--amber);}
   .btn:hover{background:var(--amber); color:var(--basalt);}
   .actions{margin-top:14px; display:flex; gap:8px; flex-wrap:wrap;}
+
+  /* Bandeau du haut : voyageurs, jours, départ */
+  .bandeau{background:var(--slate); border:1px solid rgba(139,154,150,0.15); border-radius:var(--radius); padding:22px 24px;}
+  .bandeau .grid{grid-template-columns:repeat(auto-fit, minmax(180px,1fr));}
+
+  /* Panneau de la carte (fond crème de l'aquarelle) */
+  .panneau-carte{background:#FAF7ED; border-radius:var(--radius); margin:16px 0; padding:16px; display:flex; justify-content:center;}
+  .cadre-carte{position:relative; width:100%; max-width:560px; aspect-ratio:755/760;}
+  .cadre-carte img, .cadre-carte svg{position:absolute; inset:0; width:100%; height:100%;}
+  .cadre-carte .lieu{font-family:'Work Sans', sans-serif; font-weight:600; fill:#243B4F; paint-order:stroke; stroke:#FAF7ED; stroke-width:4px; stroke-linejoin:round;}
+
+  /* Vols : style carte d'embarquement */
+  .billet{display:grid; grid-template-columns:minmax(180px,1fr) 3fr; gap:0 24px;}
+  .billet-tete{padding-right:24px; border-right:2px dashed var(--stone);}
+  .billet-vols{display:grid; grid-template-columns:repeat(auto-fit, minmax(240px,1fr)); gap:12px 24px; align-self:center;}
+  .billet-vol{line-height:1.6;}
+  .billet .actions{grid-column:1 / -1;}
+  @media (max-width:640px){
+    .bandeau{padding:16px 12px;}
+    .bandeau .grid{grid-template-columns:repeat(3, 1fr); gap:10px;}
+    .bandeau .stat{padding-left:8px;}
+    .bandeau .stat .num{font-size:1.4rem;}
+    .bandeau .stat .label{font-size:0.66rem;}
+    .billet{grid-template-columns:1fr;}
+    .billet-tete{padding:0 0 14px; margin-bottom:14px; border-right:0; border-bottom:2px dashed var(--stone);}
+  }
 </style>
 </head>
 <body>
@@ -36,11 +62,23 @@
 
   <div id="sync" hidden style="color:var(--stone); font-family:'JetBrains Mono',monospace; font-size:0.78rem; margin:-18px 0 24px;"></div>
 
-  <div class="grid grid-4" id="stats" style="margin-bottom:40px;"></div>
+  <div class="bandeau"><div class="grid" id="stats"></div></div>
 
-  <div class="grid grid-2" id="familles"></div>
+  <div class="panneau-carte">
+    <div class="cadre-carte">
+      <img src="carte-irlande-nord.webp" alt="Carte de l'Irlande du Nord" width="755" height="760">
+      <svg viewBox="0 0 755 760" aria-hidden="true">
+        <path d="M592 735 Q525 718 455 683" fill="none" stroke="#243B4F" stroke-width="2.5" stroke-dasharray="6 6" stroke-linecap="round"/>
+        <g transform="translate(521 709) rotate(-69) scale(1.1) translate(-12 -12)" fill="#243B4F"><path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></g>
+        <circle cx="444" cy="675" r="11" fill="#FAF7ED" opacity="0.9"/>
+        <circle cx="444" cy="675" r="7" fill="#E0643C"/>
+        <text class="lieu" x="444" y="710" font-size="21" text-anchor="middle">Dublin</text>
+        <text class="lieu" x="600" y="750" font-size="18">Toulouse</text>
+      </svg>
+    </div>
+  </div>
 
-  <div class="grid grid-2" id="bas" style="margin-top:16px;"></div>
+  <div id="vols"></div>
 
 </main>
 
@@ -52,15 +90,10 @@
 const ORIGINE = {
   s1:   {num:"8",   label:"Voyageurs"},
   s2:   {num:"6",   label:"Jours (11 → 16 avril)"},
-  s3:   {num:"3",   label:"Familles"},
   s4:   {num:"TLS", label:"Départ groupé de Toulouse"},
-  f1:   {titre:"Famille N°1", meta:"4 personnes", details:"Vous, votre conjoint, et vos 2 enfants (6 ans et 2 ans½)"},
-  f2:   {titre:"Famille N°2", meta:"3 personnes", details:"Frère 1, sa femme, et leur fille (nièce, 16 ans)"},
-  f3:   {titre:"Famille N°3", meta:"1 personne", details:"Frère 2"},
-  vols: {titre:"Vols", meta:"Aer Lingus, départ groupé de Toulouse", details:"Aller 11/04 : **13h50 → 15h10** (Toulouse → Dublin)\nRetour 16/04 : **09h55 → 13h10** (Dublin → Toulouse)"},
-  etat: {titre:"Où en est-on", meta:"Prochaine étape", details:"Dates bloquées. Les vols Aer Lingus sont ouverts à la réservation, mais rien n'est encore réservé. Passeports de la famille N°1 en cours ; ceux de la famille N°2 restent à lancer."}
+  vols: {titre:"Vols", meta:"Aer Lingus, départ groupé de Toulouse", details:"Aller 11/04 : **13h50 → 15h10** (Toulouse → Dublin)\nRetour 16/04 : **09h55 → 13h10** (Dublin → Toulouse)"}
 };
-const STATS = ["s1", "s2", "s3", "s4"];
+const STATS = ["s1", "s2", "s4"];
 const CHAMPS_STAT = [
   {cle:"num", label:"Chiffre ou mot (ex. 8)", type:"texte", requis:true},
   {cle:"label", label:"Libellé", type:"texte", requis:true}
@@ -68,9 +101,8 @@ const CHAMPS_STAT = [
 const CHAMPS_CARTE = [
   {cle:"titre", label:"Titre de la carte", type:"texte", requis:true},
   {cle:"meta", label:"Sous-titre", type:"texte"},
-  {cle:"details", label:"Texte", type:"long"}
+  {cle:"details", label:"Texte (une ligne par vol)", type:"long"}
 ];
-const LIEN_SUIVI = '<p style="margin-top:14px;"><a href="suivi.html">→ Voir la liste des tâches</a></p>';
 
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 // Texte saisi : échappé, puis lignes vides = paragraphes, **mot** = mis en valeur (ambre)
@@ -90,14 +122,14 @@ function stat(id, edit){
   const b = bloc(id);
   return '<div class="stat"><span class="num">' + esc(b.num) + '</span><span class="label">' + esc(b.label) + '</span>' + (edit ? bouton(id, "margin-top:10px;") : '') + '</div>';
 }
-function carte(id, edit, gris, suite){
-  const b = bloc(id);
-  return '<div class="card">' +
-    '<h3>' + esc(b.titre) + '</h3>' +
-    (b.meta ? '<div class="meta">' + esc(b.meta) + '</div>' : '') +
-    (b.details ? '<p style="margin:0;' + (gris ? ' color:var(--stone);' : '') + '">' + riche(b.details) + '</p>' : '') +
-    (suite || '') +
-    (edit ? bouton(id) : '') +
+// Carte Vols : une ligne du texte = un vol
+function vols(edit){
+  const b = bloc("vols");
+  const lignes = String(b.details || "").split("\n").map(l => l.trim()).filter(Boolean);
+  return '<div class="card billet">' +
+    '<div class="billet-tete"><h3>' + esc(b.titre) + '</h3>' + (b.meta ? '<div class="meta" style="margin-bottom:0;">' + esc(b.meta) + '</div>' : '') + '</div>' +
+    '<div class="billet-vols">' + lignes.map(l => '<div class="billet-vol">' + riche(l) + '</div>').join("") + '</div>' +
+    (edit ? bouton("vols") : '') +
   '</div>';
 }
 
@@ -113,8 +145,7 @@ function majStatut(){
 function afficher(){
   const edit = peutModifier();
   document.getElementById("stats").innerHTML = STATS.map(id => stat(id, edit)).join("");
-  document.getElementById("familles").innerHTML = carte("f1", edit) + carte("f2", edit) + carte("f3", edit);
-  document.getElementById("bas").innerHTML = carte("vols", edit) + carte("etat", edit, true, LIEN_SUIVI);
+  document.getElementById("vols").innerHTML = vols(edit);
   majStatut();
 }
 
@@ -150,9 +181,9 @@ afficher();
 // Connexion à la base en ligne (si elle n'est pas joignable, la page affiche les textes d'origine)
 (async function demarrer(){
   try{
-    P = await import("./partage.js?v=15");
+    P = await import("./partage.js?v=23");
     if (!(await P.connecter())) throw new Error("connexion impossible");
-    try{ C = await import("./cartes.js?v=15"); }catch(e){ C = null; }
+    try{ C = await import("./cartes.js?v=23"); }catch(e){ C = null; }
     editeur = P.estEditeur();
     P.installerBarre(ed => { editeur = ed; afficher(); });
     mode = "partage";
