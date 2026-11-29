@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <title>Budget — Irlande du Nord</title>
-<link rel="stylesheet" href="css/style.css?v=21">
+<link rel="stylesheet" href="css/style.css?v=22">
 <style>
   .table-wrap{overflow-x:auto;}
   .table-wrap table{min-width:780px;}
@@ -102,12 +102,14 @@ const LIGNES = [
   {id:"logement_dublin", cat:"Hébergement", poste:"Logement Dublin", unite:"au total", prix:null, devise:"EUR", partage:true, q1:4, q2:3, q3:1, statut:"a_chiffrer"},
 
   {id:"titanic_f1", cat:"Visites", poste:"Titanic Belfast, {f1}", unite:"billet famille", prix:62, devise:"GBP", q1:1, q2:0, q3:0, statut:"estime"},
-  {id:"titanic_f2", cat:"Visites", poste:"Titanic Belfast, {f2}, {f3}", unite:"par billet", prix:24.95, devise:"GBP", q1:0, q2:3, q3:1, statut:"estime"},
+  {id:"titanic_n2", cat:"Visites", poste:"Titanic Belfast, {f2}", unite:"par billet", prix:24.95, devise:"GBP", q1:0, q2:3, q3:0, statut:"estime"},
+  {id:"titanic_n3", cat:"Visites", poste:"Titanic Belfast, {f3}", unite:"par billet", prix:24.95, devise:"GBP", q1:0, q2:0, q3:1, statut:"estime"},
 
   {id:"passeport_adulte_f1", cat:"Démarches", poste:"Passeport adulte, {f1}", unite:"par passeport", prix:86, devise:"EUR", q1:1, q2:0, q3:0, statut:"reserve"},
   {id:"passeports_enfants_f1", cat:"Démarches", poste:"Passeports enfants, {f1}", unite:"par passeport", prix:17, devise:"EUR", q1:2, q2:0, q3:0, statut:"reserve"},
-  {id:"passeports_adultes_f2", cat:"Démarches", poste:"Passeports adultes, {f2}, {f3}", unite:"par passeport", prix:86, devise:"EUR", q1:0, q2:2, q3:1, statut:"hypothese"},
+  {id:"passeports_adultes_n2", cat:"Démarches", poste:"Passeports adultes, {f2}", unite:"par passeport", prix:86, devise:"EUR", q1:0, q2:2, q3:0, statut:"hypothese"},
   {id:"passeport_ado_f2", cat:"Démarches", poste:"Passeport ado (16 ans), {f2}", unite:"par passeport", prix:42, devise:"EUR", q1:0, q2:1, q3:0, statut:"hypothese"},
+  {id:"passeport_adulte_n3", cat:"Démarches", poste:"Passeport adulte, {f3}", unite:"par passeport", prix:86, devise:"EUR", q1:0, q2:0, q3:1, statut:"hypothese"},
   {id:"eta", cat:"Démarches", poste:"ETA (autorisation de voyage UK)", unite:"par personne", prix:23, devise:"EUR", q1:4, q2:3, q3:1, statut:"estime"},
   {id:"assurance", cat:"Démarches", poste:"Assurance voyage / santé", unite:"par famille", prix:null, devise:"EUR", q1:1, q2:1, q3:1, statut:"a_chiffrer"},
 
@@ -388,7 +390,7 @@ afficher();
 // Connexion à la base en ligne (si elle n'est pas joignable, la page affiche les valeurs d'origine)
 (async function demarrer(){
   try{
-    P = await import("./partage.js?v=21");
+    P = await import("./partage.js?v=22");
     if (!(await P.connecter())) throw new Error("connexion impossible");
     editeur = P.estEditeur();
     P.installerBarre(ed => { editeur = ed; afficher(); });
