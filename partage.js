@@ -15,6 +15,9 @@ const firebaseConfig = {
 // Empreinte (SHA-256) du code familial : le code lui-même n'est écrit nulle part.
 const CODE_HASH = "8879addeb18c6b29e8b89960f3310224792fbe08e955aabc3956bd4f29f1bc72";
 const CLE_EDITEUR = "irlande_editeur";
+// Second code (mise en page : déplacer les textes), réservé à une seule personne. Seule l'empreinte est écrite ici.
+const CODE_HASH_MEP = "4710bcb9c33dcd4e2fd877a179ba774a270eb8ca0ff8c064e3fcdaeeb49540fc";
+const CLE_MEP = "irlande_miseenpage";
 
 export const _hooks = { importer: url => import(url) };
 let db = null, fs = null;
@@ -69,6 +72,19 @@ export async function deverrouiller(code){
 export function verrouiller(){
   try{ localStorage.removeItem(CLE_EDITEUR); }catch(e){}
 }
+// Code de mise en page
+export function estMiseEnPage(){
+  try{ return localStorage.getItem(CLE_MEP) === CODE_HASH_MEP; }catch(e){ return false; }
+}
+export async function deverrouillerMEP(code){
+  const h = await empreinte(String(code).trim().toLowerCase());
+  if (h !== CODE_HASH_MEP) return false;
+  try{ localStorage.setItem(CLE_MEP, h); }catch(e){}
+  return true;
+}
+export function verrouillerMEP(){
+  try{ localStorage.removeItem(CLE_MEP); }catch(e){}
+}
 
 // ---------- Barre « Modifier » (en bas à droite) ----------
 function injecterStyle(){
@@ -94,11 +110,12 @@ function injecterStyle(){
 }
 
 // onChange(estEditeur) est appelé à chaque verrouillage / déverrouillage.
-export function installerBarre(onChange){
+// onChangeMEP (facultatif) : ajoute le bouton « Mise en page » ; appelé avec true / false.
+export function installerBarre(onChange, onChangeMEP){
   injecterStyle();
   const bar = document.createElement("div");
   bar.className = "pm-bar";
-  bar.innerHTML = '<span class="pm-etat"></span><button type="button" class="pm-btn"></button>';
+  bar.innerHTML = '<span class="pm-etat"></span><button type="button" class="pm-btn"></button>' + (onChangeMEP ? '<button type="button" class="pm-btn2"></button>' : '');
   const modal = document.createElement("div");
   modal.className = "pm-modal";
   modal.hidden = true;
@@ -111,19 +128,37 @@ export function installerBarre(onChange){
 
   const etat = bar.querySelector(".pm-etat"), btn = bar.querySelector(".pm-btn");
   const input = modal.querySelector(".pm-input"), err = modal.querySelector(".pm-err");
+  const btn2 = bar.querySelector(".pm-btn2");
+  const titreModal = modal.querySelector("h3"), texteModal = modal.querySelector("p");
+  let cible = "fam";
 
   function maj(){
     const ed = estEditeur();
     bar.classList.toggle("actif", ed);
     etat.textContent = ed ? "✏️ Modification activée" : "Lecture seule";
     btn.textContent = ed ? "Verrouiller" : "Modifier";
+    if (btn2){
+      const m = estMiseEnPage();
+      bar.classList.toggle("actif", ed || m);
+      etat.textContent = (ed ? "✏️ Modification activée" : "Lecture seule") + (m ? " · ↔ Mise en page" : "");
+      btn2.textContent = m ? "Verrouiller la mise en page" : "Mise en page";
+    }
   }
-  function ouvrir(){ err.textContent = ""; input.value = ""; modal.hidden = false; input.focus(); }
+  function ouvrir(c){
+    cible = c || "fam";
+    titreModal.textContent = cible === "mep" ? "Code de mise en page" : "Code familial";
+    texteModal.textContent = cible === "mep" ? "Entre le code pour pouvoir déplacer les textes." : "Entre le code pour pouvoir modifier le site.";
+    err.textContent = ""; input.value = ""; modal.hidden = false; input.focus();
+  }
   function fermer(){ modal.hidden = true; }
 
   btn.addEventListener("click", () => {
     if (estEditeur()){ verrouiller(); maj(); if (onChange) onChange(false); }
     else ouvrir();
+  });
+  if (btn2) btn2.addEventListener("click", () => {
+    if (estMiseEnPage()){ verrouillerMEP(); maj(); onChangeMEP(false); }
+    else ouvrir("mep");
   });
   modal.querySelector(".pm-cancel").addEventListener("click", fermer);
   modal.addEventListener("click", e => { if (e.target === modal) fermer(); });
@@ -131,7 +166,10 @@ export function installerBarre(onChange){
   modal.querySelector("form").addEventListener("submit", async e => {
     e.preventDefault();
     try{
-      if (await deverrouiller(input.value)){ fermer(); maj(); if (onChange) onChange(true); }
+      if (cible === "mep"){
+        if (await deverrouillerMEP(input.value)){ fermer(); maj(); onChangeMEP(true); }
+        else err.textContent = "Code incorrect, réessaie.";
+      } else if (await deverrouiller(input.value)){ fermer(); maj(); if (onChange) onChange(true); }
       else err.textContent = "Code incorrect, réessaie.";
     }catch(ex){
       err.textContent = "Impossible de vérifier le code sur cette connexion (ouvre le site en https).";

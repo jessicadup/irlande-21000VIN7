@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <title>Visites — Irlande du Nord</title>
-<link rel="stylesheet" href="css/style.css?v=27">
+<link rel="stylesheet" href="css/style.css?v=28">
 <style>
   body.visites{background:#0C0C0C;}
   /* Menu : mêmes liens, posés sur l'image, alignés à droite */
@@ -23,37 +23,37 @@
   .actions{margin-top:14px; display:flex; gap:8px; flex-wrap:wrap;}
   .ajout{margin-bottom:20px;}
 
-  /* Image de fond : les textes sont du vrai texte posé dessus */
+  /* Image de fond : les textes sont du vrai texte posé dessus.
+     --u = 1 unité de l'image (1376 px de large sur ordinateur, 768 px sur téléphone) */
   .cadre{container-type:inline-size;}
-  main.hero{max-width:none; margin:0; padding:18.2cqw 0 8cqw; position:relative; width:100%; min-height:55.8cqw;}
+  main.hero{--u:0.07267cqw; max-width:none; margin:0; padding:21.1cqw 0 8cqw; position:relative; width:100%; min-height:55.8cqw;}
   main.hero::before{content:""; position:absolute; top:0; left:0; right:0; aspect-ratio:1376/768; z-index:0; pointer-events:none;
-    background:url("fond-visites.jpg?v=27") center / 100% 100% no-repeat;
+    background:url("fond-visites.jpg?v=28") center / 100% 100% no-repeat;
     -webkit-mask-image:linear-gradient(to bottom, #000 96%, transparent); mask-image:linear-gradient(to bottom, #000 96%, transparent);}
   .colonne{position:relative; z-index:1; width:34cqw; min-width:320px; margin:0 auto;}
-  .etiquettes{position:absolute; inset:0; pointer-events:none; z-index:1;}
-  .etq{position:absolute; transform:translate(-50%,-50%); white-space:nowrap; text-align:center; line-height:1.15;
-    left:calc(var(--x) * 0.07267cqw); top:calc(var(--y) * 0.07267cqw); font-size:calc(var(--s) * 0.0727cqw);}
-  .etq.creme{color:#E8C9A0; font-family:'Work Sans', sans-serif;}
-  .etq.script{color:#EDDDBB; font-family:'Fraunces', serif; font-style:italic; font-weight:400;}
 
-  .t-ancre{position:absolute; z-index:1; left:11%; top:calc(var(--y) * 0.07267cqw); transform:translateY(-50%); margin:0; white-space:nowrap;}
-  .t-titre{font-family:serif; font-variant:small-caps; font-weight:600; color:#EBD6B8; letter-spacing:-0.01em; line-height:1.1;
-    font-size:3.78cqw; text-shadow:0 2px 8px rgba(0,0,0,0.45);}
-  .t-sous{font-family:'Work Sans', sans-serif; color:#E6E9EC; font-size:1.96cqw;}
+  .txt{position:absolute; z-index:2; margin:0; white-space:nowrap; line-height:1.15;
+    left:calc(var(--x) * var(--u)); top:calc(var(--y) * var(--u)); font-size:calc(var(--s) * var(--u));}
+  .txt.g{transform:translate(0,-50%);}
+  .txt.c{transform:translate(-50%,-50%); text-align:center;}
+  .t-titre{font-family:serif; font-variant:small-caps; font-weight:600; color:#EBD6B8; letter-spacing:-0.01em; line-height:1.1; text-shadow:0 2px 8px rgba(0,0,0,0.45);}
+  .t-sous{font-family:'Work Sans', sans-serif; color:#E6E9EC;}
+  .t-creme{color:#E8C9A0; font-family:'Work Sans', sans-serif;}
+  .t-script{color:#EDDDBB; font-family:'Fraunces', serif; font-style:italic; font-weight:400;}
 
-  /* Mode « Modifier » : les textes modifiables sont cerclés en pointillé */
-  .modif{pointer-events:auto; cursor:pointer; outline:1px dashed var(--amber); outline-offset:3px;}
+  /* Mode « Modifier » : textes cerclés en pointillé ambre ; mode « Mise en page » : textes déplaçables */
+  .modif{cursor:pointer; outline:1px dashed var(--amber); outline-offset:3px;}
   .modif:hover{background:rgba(224,164,88,0.18);}
+  .deplace{cursor:move; touch-action:none; user-select:none; -webkit-user-select:none; outline:1px dashed var(--sea); outline-offset:3px;}
+  .deplace.modif{outline-color:var(--amber);}
 
   @media (max-width:900px){
-    main.hero{display:flex; flex-direction:column; padding:104px 0 0; min-height:0;}
-    main.hero::before{top:auto; bottom:0;}
-    .t-ancre{position:static; transform:none; white-space:normal; padding:0 20px;}
-    .t-titre{font-size:2rem;}
-    .t-sous{font-size:1.1rem; margin-top:10px; margin-bottom:24px;}
-    .colonne{width:auto; min-width:0; margin:0; padding:0 16px 24px;}
-    .etiquettes{position:relative; inset:auto; aspect-ratio:1376/768; width:100%;}
-    .etq{font-size:max(6px, calc(var(--s) * 0.0727cqw));}
+    main.hero{--u:0.13021cqw; padding:61.2cqw 0 42.4cqw; min-height:0;}
+    main.hero::before{aspect-ratio:auto; height:61.2cqw; background:url("fond-visites-m-haut.webp?v=28") center top / 100% 100% no-repeat; -webkit-mask-image:none; mask-image:none;}
+    main.hero::after{content:""; position:absolute; left:0; right:0; bottom:0; height:47.7cqw; z-index:0; pointer-events:none;
+      background:url("fond-visites-m-bas.webp?v=28") center bottom / 100% 100% no-repeat;}
+    .colonne{width:auto; min-width:0; margin:0; padding:0 16px;}
+    .t-sous{white-space:normal; width:calc(365 * var(--u));}
   }
 </style>
 </head>
@@ -62,6 +62,8 @@
 <header class="site-header">
   <div class="nav-wrap">
     <div class="brand"><span class="mark"></span> Irlande du Nord</div>
+    <input type="checkbox" id="menu-check" class="menu-check" aria-label="Ouvrir le menu">
+    <label for="menu-check" class="menu-btn">Menu</label>
     <nav class="main-nav">
       <a href="index.html">Accueil</a>
       <a href="feuille-de-route.html">Feuille de route</a>
@@ -73,13 +75,12 @@
     </nav>
   </div>
 </header>
-<div id="sync" hidden style="position:absolute; top:64px; left:24px; z-index:5; color:#E6E9EC; font-family:'JetBrains Mono',monospace; font-size:0.78rem;"></div>
+
 
 <div class="cadre">
 <main class="hero" id="hero">
-  <div id="titres"></div>
-
   <div class="colonne">
+    <div id="sync" hidden style="color:#E6E9EC; font-family:'JetBrains Mono',monospace; font-size:0.78rem; margin-bottom:14px;"></div>
     <div class="ajout" id="ajout"></div>
     <div id="liste"></div>
 
@@ -88,7 +89,7 @@
     </div>
   </div>
 
-  <div class="etiquettes" id="etiquettes"></div>
+  <div id="textes"></div>
 </main>
 </div>
 
@@ -118,11 +119,12 @@ const ORIGINE = [
 ];
 // Textes posés sur l'image de fond (modifiables sur le site ; enregistrés dans le document « accueil », identifiants v_…)
 const TEXTES = {
-  v_titre:   {y:138, texte:"Nos Visites"},
-  v_sous:    {y:200, texte:"Découvrez les incontournables de notre voyage"},
-  v_nord:    {x:1089, y:157, s:19, cls:"creme",  texte:"N"},
-  v_titanic: {x:140,  y:732, s:32, cls:"script", texte:"Titanic Belfast"}
+  v_titre:   {tag:"h1", cls:"t-titre g",   d:{x:385,  y:160, s:52}, m:{x:345, y:178, s:54}, texte:"Nos Visites"},
+  v_sous:    {tag:"p",  cls:"t-sous g",    d:{x:385,  y:217, s:27}, m:{x:345, y:252, s:27}, texte:"Découvrez les incontournables de notre voyage"},
+  v_nord:    {tag:"span", cls:"t-creme c",  d:{x:1089, y:157, s:19}, m:{x:699, y:352, s:22}, texte:"N"},
+  v_titanic: {tag:"span", cls:"t-script c", d:{x:122,  y:236, s:26}, m:{x:98,  y:256, s:22}, texte:"Titanic Belfast"}
 };
+const MOBILE = window.matchMedia("(max-width:900px)");   // même seuil que la mise en page téléphone
 const CHAMPS_TEXTE = [
   {cle:"texte", label:"Texte (Entrée = nouvelle ligne)", type:"long", requis:true}
 ];
@@ -161,6 +163,7 @@ let mode = "local";
 let editeur = false;
 let donnees = null;
 let textes = null;       // textes du fond, venant de la base (document « accueil »)
+let mep = false;         // code de mise en page saisi ? (déplacer les textes)
 let statutTemp = "";
 
 const cartes = () => fusionnerListe(ORIGINE, donnees);
@@ -169,8 +172,13 @@ const txt = id => {
   const d = textes && textes[id];
   return (d && typeof d === "object" && typeof d.texte === "string" && d.texte.trim()) ? d.texte : TEXTES[id].texte;
 };
-const attrT = (id, edit) => edit ? ' data-act="edit-texte" data-id="' + id + '" title="Modifier ce texte"' : '';
-const clsT = edit => edit ? ' modif' : '';
+const cle = () => MOBILE.matches ? "m" : "d";
+// Position d'un texte (celle enregistrée pour cet appareil, sinon celle d'origine)
+const pos = id => {
+  const o = TEXTES[id][cle()], d = textes && textes[id] && textes[id]["p" + cle()];
+  return (d && typeof d === "object" && isFinite(d.x) && isFinite(d.y)) ? {x: d.x, y: d.y, s: o.s} : o;
+};
+const peutDeplacer = () => mode === "partage" && mep;
 
 function carte(c, edit){
   const enf = ENFANTS[c.enfants], res = RESERVATION[c.reservation];
@@ -194,8 +202,9 @@ function carte(c, edit){
 
 function majStatut(){
   let msg = statutTemp;
-  if (!msg && mode === "partage" && editeur){
-    msg = C ? "✏️ Modification activée : chaque changement est enregistré pour toute la famille." : "Le fichier cartes.js n'a pas pu être chargé : modification impossible.";
+  if (!msg && mode === "partage" && (editeur || mep)){
+    msg = (editeur ? (C ? "✏️ Modification activée : clique sur un texte pour le changer. " : "Le fichier cartes.js n'a pas pu être chargé : modification impossible. ") : "") +
+          (mep ? "↔ Mise en page activée : fais glisser un texte pour le déplacer." : "");
   }
   const el = document.getElementById("sync");
   el.textContent = msg; el.hidden = !msg;
@@ -204,12 +213,12 @@ function majStatut(){
 function afficher(){
   const edit = peutModifier();
   const liste = cartes();
-  document.getElementById("titres").innerHTML =
-    '<h1 class="t-ancre t-titre' + clsT(edit) + '" style="--y:' + TEXTES.v_titre.y + '"' + attrT("v_titre", edit) + '>' + nl(txt("v_titre")) + '</h1>' +
-    '<p class="t-ancre t-sous' + clsT(edit) + '" style="--y:' + TEXTES.v_sous.y + '"' + attrT("v_sous", edit) + '>' + nl(txt("v_sous")) + '</p>';
-  document.getElementById("etiquettes").innerHTML = ["v_nord", "v_titanic"].map(id =>
-    '<span class="etq ' + TEXTES[id].cls + clsT(edit) + '" style="--x:' + TEXTES[id].x + '; --y:' + TEXTES[id].y + '; --s:' + TEXTES[id].s + '"' + attrT(id, edit) + '>' + nl(txt(id)) + '</span>'
-  ).join("");
+  const modifT = edit || peutDeplacer();
+  document.getElementById("textes").innerHTML = Object.keys(TEXTES).map(id => {
+    const t = TEXTES[id], p = pos(id);
+    return '<' + t.tag + ' class="txt ' + t.cls + (edit ? ' modif' : '') + (peutDeplacer() ? ' deplace' : '') + '" style="--x:' + p.x + '; --y:' + p.y + '; --s:' + p.s + '"' +
+      (modifT ? ' data-id="' + id + '" title="' + (peutDeplacer() ? 'Déplacer ce texte' : 'Modifier ce texte') + '"' : '') + '>' + nl(txt(id)) + '</' + t.tag + '>';
+  }).join("");
   document.getElementById("liste").innerHTML = liste.map(c => carte(c, edit)).join("");
   document.getElementById("ajout").innerHTML = edit ? '<button type="button" class="btn" data-act="add">+ Ajouter une visite</button>' : "";
   majStatut();
@@ -237,6 +246,19 @@ async function ecrireTexte(id, valeur){
     statutTemp = "Enregistrement impossible : réessaie dans un instant."; afficher();
   }
 }
+async function ecrirePos(id, p){
+  const k = "p" + cle();
+  const avant = textes && textes[id] ? textes[id][k] : undefined;
+  textes = Object.assign({}, textes || {});
+  textes[id] = Object.assign({}, textes[id] || {}, {[k]: p});
+  afficher();
+  try{ await P.fusionner("accueil", {[id]: {[k]: p}}); statutTemp = ""; majStatut(); }
+  catch(err){
+    textes[id] = Object.assign({}, textes[id]);
+    if (avant === undefined) delete textes[id][k]; else textes[id][k] = avant;
+    statutTemp = "Enregistrement impossible : réessaie dans un instant."; afficher();
+  }
+}
 function ouvrirTexte(id){
   C.ouvrirFormulaire({
     titre: "Modifier le texte",
@@ -260,23 +282,52 @@ function ouvrir(c){
 document.addEventListener("click", e => {
   const b = e.target.closest && e.target.closest("[data-act]");
   if (!b || !peutModifier()) return;
-  if (b.dataset.act === "edit-texte"){ if (TEXTES[b.dataset.id]) ouvrirTexte(b.dataset.id); return; }
   if (b.dataset.act === "add") return ouvrir({});
   const c = cartes().find(x => x.id === b.dataset.id); if (!c) return;
   if (b.dataset.act === "edit") ouvrir(c);
   else if (b.dataset.act === "del" && window.confirm("Supprimer définitivement « " + (c.nom || "cette visite") + " » ?")) supprimer(c.id);
 });
 
+// Textes du fond : un appui = modifier (code familial) ; glisser = déplacer (code de mise en page)
+let glisse = null;
+const unite = () => document.querySelector(".cadre").clientWidth * (MOBILE.matches ? 0.0013021 : 0.0007267);   // px par unité de l'image
+const zone = document.getElementById("textes");
+zone.addEventListener("pointerdown", e => {
+  const el = e.target.closest && e.target.closest(".txt[data-id]");
+  if (!el || !(peutModifier() || peutDeplacer())) return;
+  const id = el.dataset.id, p = pos(id);
+  glisse = {id, el, sx:e.clientX, sy:e.clientY, x0:p.x, y0:p.y, bouge:false};
+  try{ el.setPointerCapture(e.pointerId); }catch(x){}
+});
+zone.addEventListener("pointermove", e => {
+  if (!glisse || !peutDeplacer()) return;
+  const dx = e.clientX - glisse.sx, dy = e.clientY - glisse.sy;
+  if (!glisse.bouge && Math.hypot(dx, dy) < 5) return;
+  glisse.bouge = true;
+  const k = 1 / unite();
+  glisse.nx = Math.round(glisse.x0 + dx * k); glisse.ny = Math.round(glisse.y0 + dy * k);
+  glisse.el.style.setProperty("--x", glisse.nx); glisse.el.style.setProperty("--y", glisse.ny);
+});
+zone.addEventListener("pointerup", () => {
+  if (!glisse) return;
+  const g = glisse; glisse = null;
+  if (g.bouge) ecrirePos(g.id, {x:g.nx, y:g.ny});
+  else if (peutModifier()) ouvrirTexte(g.id);
+});
+zone.addEventListener("pointercancel", () => { if (glisse){ glisse = null; afficher(); } });
+MOBILE.addEventListener("change", afficher);
+
 afficher();
 
 // Connexion à la base en ligne (si elle n'est pas joignable, la page affiche les cartes d'origine)
 (async function demarrer(){
   try{
-    P = await import("./partage.js?v=27");
+    P = await import("./partage.js?v=28");
     if (!(await P.connecter())) throw new Error("connexion impossible");
-    try{ C = await import("./cartes.js?v=27"); }catch(e){ C = null; }
+    try{ C = await import("./cartes.js?v=28"); }catch(e){ C = null; }
     editeur = P.estEditeur();
-    P.installerBarre(ed => { editeur = ed; afficher(); });
+    mep = P.estMiseEnPage();
+    P.installerBarre(ed => { editeur = ed; afficher(); }, m => { mep = m; afficher(); });
     mode = "partage";
         P.ecouter("accueil", data => { textes = data; afficher(); }, () => { textes = null; afficher(); });
     P.ecouter("visites", (data, deCache) => {
