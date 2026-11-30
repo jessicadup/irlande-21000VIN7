@@ -5,8 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <title>Visites — Irlande du Nord</title>
-<link rel="stylesheet" href="css/style.css?v=26">
+<link rel="stylesheet" href="css/style.css?v=27">
 <style>
+  body.visites{background:#0C0C0C;}
+  /* Menu : mêmes liens, posés sur l'image, alignés à droite */
+  body.visites header.site-header{position:absolute; top:0; left:0; right:0; background:transparent; backdrop-filter:none; border-bottom:0;}
+  body.visites .brand{display:none;}
+  body.visites .nav-wrap{justify-content:flex-end;}
+
   .small{color:var(--stone); font-size:0.82rem;}
   .tag.t-oui{color:var(--sea); border-color:var(--sea);}
   .tag.t-non{color:var(--amber); border-color:var(--amber);}
@@ -16,9 +22,42 @@
   .btn.discret{border-color:var(--stone); color:var(--stone);}
   .actions{margin-top:14px; display:flex; gap:8px; flex-wrap:wrap;}
   .ajout{margin-bottom:20px;}
+
+  /* Image de fond : les textes sont du vrai texte posé dessus */
+  .cadre{container-type:inline-size;}
+  main.hero{max-width:none; margin:0; padding:18.2cqw 0 8cqw; position:relative; width:100%; min-height:55.8cqw;}
+  main.hero::before{content:""; position:absolute; top:0; left:0; right:0; aspect-ratio:1376/768; z-index:0; pointer-events:none;
+    background:url("fond-visites.jpg?v=27") center / 100% 100% no-repeat;
+    -webkit-mask-image:linear-gradient(to bottom, #000 96%, transparent); mask-image:linear-gradient(to bottom, #000 96%, transparent);}
+  .colonne{position:relative; z-index:1; width:34cqw; min-width:320px; margin:0 auto;}
+  .etiquettes{position:absolute; inset:0; pointer-events:none; z-index:1;}
+  .etq{position:absolute; transform:translate(-50%,-50%); white-space:nowrap; text-align:center; line-height:1.15;
+    left:calc(var(--x) * 0.07267cqw); top:calc(var(--y) * 0.07267cqw); font-size:calc(var(--s) * 0.0727cqw);}
+  .etq.creme{color:#E8C9A0; font-family:'Work Sans', sans-serif;}
+  .etq.script{color:#EDDDBB; font-family:'Fraunces', serif; font-style:italic; font-weight:400;}
+
+  .t-ancre{position:absolute; z-index:1; left:11%; top:calc(var(--y) * 0.07267cqw); transform:translateY(-50%); margin:0; white-space:nowrap;}
+  .t-titre{font-family:serif; font-variant:small-caps; font-weight:600; color:#EBD6B8; letter-spacing:-0.01em; line-height:1.1;
+    font-size:3.78cqw; text-shadow:0 2px 8px rgba(0,0,0,0.45);}
+  .t-sous{font-family:'Work Sans', sans-serif; color:#E6E9EC; font-size:1.96cqw;}
+
+  /* Mode « Modifier » : les textes modifiables sont cerclés en pointillé */
+  .modif{pointer-events:auto; cursor:pointer; outline:1px dashed var(--amber); outline-offset:3px;}
+  .modif:hover{background:rgba(224,164,88,0.18);}
+
+  @media (max-width:900px){
+    main.hero{display:flex; flex-direction:column; padding:104px 0 0; min-height:0;}
+    main.hero::before{top:auto; bottom:0;}
+    .t-ancre{position:static; transform:none; white-space:normal; padding:0 20px;}
+    .t-titre{font-size:2rem;}
+    .t-sous{font-size:1.1rem; margin-top:10px; margin-bottom:24px;}
+    .colonne{width:auto; min-width:0; margin:0; padding:0 16px 24px;}
+    .etiquettes{position:relative; inset:auto; aspect-ratio:1376/768; width:100%;}
+    .etq{font-size:max(6px, calc(var(--s) * 0.0727cqw));}
+  }
 </style>
 </head>
-<body>
+<body class="visites">
 
 <header class="site-header">
   <div class="nav-wrap">
@@ -34,21 +73,24 @@
     </nav>
   </div>
 </header>
-<div class="columns-divider"></div>
+<div id="sync" hidden style="position:absolute; top:64px; left:24px; z-index:5; color:#E6E9EC; font-family:'JetBrains Mono',monospace; font-size:0.78rem;"></div>
 
-<main>
-  <span class="page-kicker">À voir, à faire</span>
-  <h1 class="page-title">Visites & excursions</h1>
-  <div id="sync" style="color:var(--stone); font-family:'JetBrains Mono',monospace; font-size:0.78rem; margin:6px 0 28px;"></div>
+<div class="cadre">
+<main class="hero" id="hero">
+  <div id="titres"></div>
 
-  <div class="ajout" id="ajout"></div>
-  <div id="liste"></div>
+  <div class="colonne">
+    <div class="ajout" id="ajout"></div>
+    <div id="liste"></div>
 
-  <div class="empty-state" style="margin-top:24px;">
-    <strong style="margin-bottom:0;">Autres visites à venir</strong>
+    <div class="empty-state" style="margin-top:24px;">
+      <strong style="margin-bottom:0;">Autres visites à venir</strong>
+    </div>
   </div>
-</main>
 
+  <div class="etiquettes" id="etiquettes"></div>
+</main>
+</div>
 
 <div class="columns-divider"></div>
 <footer>Site privé — lien non référencé, à ne partager qu'en famille</footer>
@@ -73,6 +115,16 @@ const ORIGINE = [
    tarif_adulte:"à partir de £24,95",
    tarif_enfant:"5-15 ans : dès £11 · moins de 5 ans : gratuit (billet à réserver quand même) · billet famille (2 adultes + 2 enfants) : dès £62",
    description:"Musée immersif consacré au paquebot, construit sur son ancien chantier naval : 9 galeries, un Shipyard Ride (petit trajet en télécabine intérieure), et la visite du SS Nomadic à quai. Convient bien aux familles ; les enfants sensibles pourraient être marqués par la partie sur le naufrage, traitée avec retenue. Poussettes acceptées.\nPour votre groupe, prévoir environ £162 : un billet famille à £62 pour Thib et Jess, 3 billets adulte à £24,95 pour Tony et Aude, et 1 billet adulte à £24,95 pour David — à affiner à la réservation. Tarifs 2026, à confirmer pour 2027. Horaires avril : généralement 8h50-18h00."}
+];
+// Textes posés sur l'image de fond (modifiables sur le site ; enregistrés dans le document « accueil », identifiants v_…)
+const TEXTES = {
+  v_titre:   {y:138, texte:"Nos Visites"},
+  v_sous:    {y:200, texte:"Découvrez les incontournables de notre voyage"},
+  v_nord:    {x:1089, y:157, s:19, cls:"creme",  texte:"N"},
+  v_titanic: {x:140,  y:732, s:32, cls:"script", texte:"Titanic Belfast"}
+};
+const CHAMPS_TEXTE = [
+  {cle:"texte", label:"Texte (Entrée = nouvelle ligne)", type:"long", requis:true}
 ];
 const CHAMPS = [
   {cle:"nom", label:"Nom du site / de l'activité", type:"texte", requis:true},
@@ -108,10 +160,17 @@ let P = null, C = null;
 let mode = "local";
 let editeur = false;
 let donnees = null;
+let textes = null;       // textes du fond, venant de la base (document « accueil »)
 let statutTemp = "";
 
 const cartes = () => fusionnerListe(ORIGINE, donnees);
 const peutModifier = () => mode === "partage" && editeur && !!C;
+const txt = id => {
+  const d = textes && textes[id];
+  return (d && typeof d === "object" && typeof d.texte === "string" && d.texte.trim()) ? d.texte : TEXTES[id].texte;
+};
+const attrT = (id, edit) => edit ? ' data-act="edit-texte" data-id="' + id + '" title="Modifier ce texte"' : '';
+const clsT = edit => edit ? ' modif' : '';
 
 function carte(c, edit){
   const enf = ENFANTS[c.enfants], res = RESERVATION[c.reservation];
@@ -135,18 +194,22 @@ function carte(c, edit){
 
 function majStatut(){
   let msg = statutTemp;
-  if (!msg){
-    if (mode === "partage") msg = editeur
-      ? (C ? "✏️ Modification activée : chaque changement est enregistré pour toute la famille." : "Le fichier cartes.js n'a pas pu être chargé : modification impossible.")
-      : "● Visites partagées avec la famille. Pour ajouter ou modifier, clique sur « Modifier » (en bas à droite) et entre le code familial.";
-    else msg = "Valeurs d'origine du site (la base partagée n'est pas joignable : modifications impossibles).";
+  if (!msg && mode === "partage" && editeur){
+    msg = C ? "✏️ Modification activée : chaque changement est enregistré pour toute la famille." : "Le fichier cartes.js n'a pas pu être chargé : modification impossible.";
   }
-  document.getElementById("sync").textContent = msg;
+  const el = document.getElementById("sync");
+  el.textContent = msg; el.hidden = !msg;
 }
 
 function afficher(){
   const edit = peutModifier();
   const liste = cartes();
+  document.getElementById("titres").innerHTML =
+    '<h1 class="t-ancre t-titre' + clsT(edit) + '" style="--y:' + TEXTES.v_titre.y + '"' + attrT("v_titre", edit) + '>' + nl(txt("v_titre")) + '</h1>' +
+    '<p class="t-ancre t-sous' + clsT(edit) + '" style="--y:' + TEXTES.v_sous.y + '"' + attrT("v_sous", edit) + '>' + nl(txt("v_sous")) + '</p>';
+  document.getElementById("etiquettes").innerHTML = ["v_nord", "v_titanic"].map(id =>
+    '<span class="etq ' + TEXTES[id].cls + clsT(edit) + '" style="--x:' + TEXTES[id].x + '; --y:' + TEXTES[id].y + '; --s:' + TEXTES[id].s + '"' + attrT(id, edit) + '>' + nl(txt(id)) + '</span>'
+  ).join("");
   document.getElementById("liste").innerHTML = liste.map(c => carte(c, edit)).join("");
   document.getElementById("ajout").innerHTML = edit ? '<button type="button" class="btn" data-act="add">+ Ajouter une visite</button>' : "";
   majStatut();
@@ -164,6 +227,25 @@ async function ecrire(id, valeur){
 }
 function supprimer(id){ return ecrire(id, null); }
 
+async function ecrireTexte(id, valeur){
+  const avant = textes ? textes[id] : undefined;
+  textes = Object.assign({}, textes || {}); textes[id] = valeur;
+  afficher();
+  try{ await P.fusionner("accueil", {[id]: valeur}); statutTemp = ""; majStatut(); }
+  catch(err){
+    if (avant === undefined) delete textes[id]; else textes[id] = avant;
+    statutTemp = "Enregistrement impossible : réessaie dans un instant."; afficher();
+  }
+}
+function ouvrirTexte(id){
+  C.ouvrirFormulaire({
+    titre: "Modifier le texte",
+    champs: CHAMPS_TEXTE,
+    valeurs: {texte: txt(id)},
+    onValider: v => ecrireTexte(id, {texte: v.texte})
+  });
+}
+
 function ouvrir(c){
   const nouveau = !c.id;
   C.ouvrirFormulaire({
@@ -178,6 +260,7 @@ function ouvrir(c){
 document.addEventListener("click", e => {
   const b = e.target.closest && e.target.closest("[data-act]");
   if (!b || !peutModifier()) return;
+  if (b.dataset.act === "edit-texte"){ if (TEXTES[b.dataset.id]) ouvrirTexte(b.dataset.id); return; }
   if (b.dataset.act === "add") return ouvrir({});
   const c = cartes().find(x => x.id === b.dataset.id); if (!c) return;
   if (b.dataset.act === "edit") ouvrir(c);
@@ -189,16 +272,15 @@ afficher();
 // Connexion à la base en ligne (si elle n'est pas joignable, la page affiche les cartes d'origine)
 (async function demarrer(){
   try{
-    P = await import("./partage.js?v=19");
+    P = await import("./partage.js?v=27");
     if (!(await P.connecter())) throw new Error("connexion impossible");
-    try{ C = await import("./cartes.js?v=19"); }catch(e){ C = null; }
+    try{ C = await import("./cartes.js?v=27"); }catch(e){ C = null; }
     editeur = P.estEditeur();
     P.installerBarre(ed => { editeur = ed; afficher(); });
     mode = "partage";
-    document.getElementById("sync").textContent = "Connexion aux visites partagées…";
+        P.ecouter("accueil", data => { textes = data; afficher(); }, () => { textes = null; afficher(); });
     P.ecouter("visites", (data, deCache) => {
       donnees = data; afficher();
-      if (deCache) document.getElementById("sync").textContent = "○ Dernières données reçues (en attente de connexion).";
     }, err => {
       mode = "local"; donnees = null;
       statutTemp = "Visites partagées indisponibles (" + (err && err.code ? err.code : "erreur") + ") : cartes d'origine affichées.";
