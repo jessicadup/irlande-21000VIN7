@@ -143,9 +143,20 @@ tfoot td{font-weight:600; color:var(--amber); border-top:2px solid var(--sea); b
 
 footer{max-width:1100px; margin:0 auto; padding:24px; color:var(--stone); font-size:0.8rem; text-align:center;}
 
+/* --- Bouton « Menu » (trois traits), visible seulement sur téléphone --- */
+.menu-check{position:absolute; opacity:0; pointer-events:none;}
+.menu-btn{display:none; align-items:center; gap:12px; cursor:pointer; color:var(--stone); font-size:1.05rem; padding:8px 4px; user-select:none;}
+.menu-btn::before{content:""; width:24px; height:2px; background:currentColor; box-shadow:0 8px 0 currentColor, 0 -8px 0 currentColor;}
+.menu-btn:hover{color:var(--fog);}
+.menu-check:focus-visible + .menu-btn{outline:2px solid var(--amber); outline-offset:2px;}
+
 @media (max-width:640px){
-  .nav-wrap{flex-direction:column; align-items:flex-start; gap:10px;}
-  nav.main-nav{width:100%; overflow-x:auto;}
+  .nav-wrap{position:relative;}
+  .menu-btn{display:inline-flex;}
+  nav.main-nav{display:none; position:absolute; top:100%; right:16px; z-index:60; flex-direction:column; min-width:210px;
+    background:rgba(20,24,28,0.97); border:1px solid var(--slate); border-radius:var(--radius); padding:8px;}
+  .menu-check:checked ~ nav.main-nav{display:flex;}
+  nav.main-nav a{padding:12px 14px;}
   main{padding:32px 16px 72px;}
   .page-title{font-size:1.6rem;}
 }
