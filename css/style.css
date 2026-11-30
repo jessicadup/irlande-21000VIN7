@@ -1,7 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap');
 
 :root{
-  --basalt:#12385A;
+  --basalt:#14181C;
   --slate:#2A3339;
   --sea:#4C7A73;
   --fog:#EDEDE6;
@@ -50,7 +50,7 @@ a:focus-visible, button:focus-visible, input:focus-visible{
 /* --- Header / Nav --- */
 header.site-header{
   position:sticky; top:0; z-index:50;
-  background:rgba(18,56,90,0.92);
+  background:rgba(20,24,28,0.92);
   backdrop-filter:blur(6px);
   border-bottom:1px solid var(--slate);
 }
