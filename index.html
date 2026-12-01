@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <title>Irlande du Nord — Notre voyage</title>
-<link rel="stylesheet" href="css/style.css?v=28">
+<link rel="stylesheet" href="css/style.css?v=29">
 <style>
   body.accueil{background:#0B0B0B;}
   /* Menu : mêmes liens, posés sur l'image, alignés à droite */
@@ -13,13 +13,15 @@
   body.accueil .brand{display:none;}
   body.accueil .nav-wrap{justify-content:flex-end;}
 
-  /* Image de fond : tous les textes sont du vrai texte posé dessus */
-  main.hero{max-width:none; margin:0; padding:0; position:relative; width:100%; aspect-ratio:1376/768; container-type:inline-size;
-    background:url("fond-accueil.jpg?v=26") center / 100% 100% no-repeat;
+  /* Image de fond : tous les textes sont du vrai texte posé dessus.
+     --u = 1 unité de l'image (1376 px de large sur ordinateur, 768 px sur téléphone) */
+  main.hero{--u:0.07267cqw; max-width:none; margin:0; padding:0; position:relative; width:100%; aspect-ratio:1376/768; container-type:inline-size;
+    background:url("fond-accueil.jpg?v=29") center / 100% 100% no-repeat;
     -webkit-mask-image:linear-gradient(to bottom, #000 95%, transparent); mask-image:linear-gradient(to bottom, #000 95%, transparent);}
   .etiquettes{position:absolute; inset:0; pointer-events:none;}
   .etq{position:absolute; transform:translate(-50%,-50%); white-space:nowrap; text-align:center; line-height:1.15;
-    font-family:'Work Sans', sans-serif; font-size:max(6px, calc(var(--s) * 0.0727cqw));}
+    left:calc(var(--x) * var(--u)); top:calc(var(--y) * var(--u));
+    font-family:'Work Sans', sans-serif; font-size:max(6px, calc(var(--s) * var(--u)));}
   .etq.blanc{color:#F2F4F6;}
   .etq.sombre{color:#14232F;}
   .etq.region{color:#2F5F78; letter-spacing:0.02em;}
@@ -27,25 +29,22 @@
   .etq.lac{color:#2F5F78; font-style:italic;}
   .etq.creme{color:#E8C9A0;}
 
-  .t-ancre{position:absolute; left:11%; transform:translateY(-50%); margin:0; white-space:nowrap;}
+  .t-ancre{position:absolute; transform:translateY(-50%); margin:0; white-space:nowrap;
+    left:calc(var(--x) * var(--u)); top:calc(var(--y) * var(--u)); font-size:calc(var(--s) * var(--u));}
   .t-titre{font-family:serif; font-variant:small-caps; font-weight:600; color:#EBD6B8; letter-spacing:-0.01em; line-height:1.1;
-    font-size:3.78cqw; text-shadow:0 2px 8px rgba(0,0,0,0.45);}
-  .t-dates{font-family:'Work Sans', sans-serif; color:#E6E9EC; font-size:1.96cqw;}
-  .t-lien{font-family:'Work Sans', sans-serif; color:#E6E9EC; font-size:1.45cqw; pointer-events:auto;}
+    text-shadow:0 2px 8px rgba(0,0,0,0.45);}
+  .t-dates{font-family:'Work Sans', sans-serif; color:#E6E9EC;}
+  .t-lien{font-family:'Work Sans', sans-serif; color:#E6E9EC; pointer-events:auto;}
   .t-lien:hover{color:var(--amber); text-decoration:none;}
 
   /* Mode « Modifier » : les textes modifiables sont cerclés en pointillé */
   .modif{pointer-events:auto; cursor:pointer; outline:1px dashed var(--amber); outline-offset:3px;}
   .modif:hover{background:rgba(224,164,88,0.18);}
 
+  /* Téléphone : autre image (portrait), mêmes textes, positions propres à ce design */
   @media (max-width:700px){
-    main.hero{aspect-ratio:auto; display:flex; flex-direction:column; justify-content:flex-end; padding-top:104px;
-      background-size:100% auto; background-position:center bottom;}
-    .t-ancre{position:static; transform:none; white-space:normal; padding:0 20px;}
-    .t-titre{font-size:2rem;}
-    .t-dates{font-size:1.15rem; margin-top:10px;}
-    .t-lien{font-size:1rem; margin:14px 0 28px; display:inline-block;}
-    .etiquettes{position:relative; inset:auto; aspect-ratio:1376/768; width:100%;}
+    main.hero{--u:0.13021cqw; aspect-ratio:768/1376; background-image:url("fond-accueil-m.jpg?v=29");
+      -webkit-mask-image:linear-gradient(to bottom, #000 97%, transparent); mask-image:linear-gradient(to bottom, #000 97%, transparent);}
   }
 </style>
 </head>
@@ -79,32 +78,34 @@
 // Textes d'origine de l'Accueil (modifiables sur le site : les modifications de la base les remplacent)
 // Titre, dates et lien : y = hauteur du centre, sur une image de 1376 × 768
 const TITRES = [
-  {id:"t_titre", y:163, texte:"Notre voyage en\nIrlande du Nord"},
-  {id:"t_dates", y:243, texte:"11 au 16 Avril 2027"},
-  {id:"t_lien",  y:300, texte:"Voir la feuille de route >"}
+  {id:"t_titre", d:{x:151, y:163, s:52}, m:{x:50, y:229, s:80}, texte:"Notre voyage en\nIrlande du Nord"},
+  {id:"t_dates", d:{x:151, y:243, s:27}, m:{x:50, y:345, s:39}, texte:"11 au 16 Avril 2027"},
+  {id:"t_lien",  d:{x:151, y:300, s:20}, m:{x:50, y:420, s:26}, texte:"Voir la feuille de route >"}
 ];
-// Noms posés sur la carte : x, y = centre sur l'image 1376 × 768 ; s = taille ; cls = couleur / style
+// Noms posés sur la carte : x, y = centre ; s = taille ; cls = couleur / style ; d = image ordinateur (1376 × 768), m = image téléphone (768 × 1376)
 const ETIQUETTES = [
-  {id:"e_giants",   x:880,  y:152, s:18, cls:"blanc",  texte:"Giant's\nCauseway"},
-  {id:"e_duntte",   x:947,  y:198, s:18, cls:"blanc",  texte:"Duntte\nCauseway"},
-  {id:"e_nord",     x:1089, y:157, s:19, cls:"creme",  texte:"N"},
-  {id:"e_derry",    x:674,  y:297, s:14, cls:"sombre", texte:"DERRY/LONDONDERRY\nWalls"},
-  {id:"e_dunluce",  x:623,  y:352, s:16, cls:"sombre", texte:"Dunluce\nCastle"},
-  {id:"e_channel",  x:1007, y:298, s:19, cls:"mer",    texte:"North\nChannel"},
-  {id:"e_antrim",   x:848,  y:329, s:18, cls:"region", texte:"ANTRIM"},
-  {id:"e_tyrone",   x:660,  y:399, s:18, cls:"region", texte:"TYRONE"},
-  {id:"e_belfast",  x:1016, y:396, s:19, cls:"blanc",  texte:"BELFAST"},
-  {id:"e_titanic",  x:1037, y:426, s:13, cls:"blanc",  texte:"Titanic Belfast\nCity Hall"},
-  {id:"e_lough",    x:813,  y:442, s:15, cls:"lac",    texte:"Lough\nNeagh"},
-  {id:"e_glenariff",x:581,  y:465, s:14, cls:"sombre", texte:"Glenariff"},
-  {id:"e_forest",   x:643,  y:490, s:14, cls:"sombre", texte:"Glenariff\nForest"},
-  {id:"e_fermanagh",x:547,  y:497, s:18, cls:"region", texte:"FERMANAGH"},
-  {id:"e_lakelands",x:585,  y:545, s:14, cls:"sombre", texte:"Fermanagh\nLakelands"},
-  {id:"e_armagh",   x:769,  y:534, s:18, cls:"region", texte:"ARMAGH"},
-  {id:"e_down",     x:963,  y:501, s:18, cls:"region", texte:"DOWN"},
-  {id:"e_mourne",   x:875,  y:612, s:14, cls:"sombre", texte:"Mourne\nMountains"},
-  {id:"e_sea",      x:706,  y:668, s:19, cls:"mer",    texte:"Irish Sea"}
+  {id:"e_giants",   cls:"blanc",  d:{x:880,  y:152, s:18}, m:{x:529, y:447,  s:18},   texte:"Giant's\nCauseway"},
+  {id:"e_duntte",   cls:"blanc",  d:{x:947,  y:198, s:18}, m:{x:601, y:497,  s:18},   texte:"Duntte\nCauseway"},
+  {id:"e_nord",     cls:"creme",  d:{x:1089, y:157, s:19}, m:{x:664, y:388,  s:22},   texte:"N"},
+  {id:"e_derry",    cls:"sombre", d:{x:674,  y:297, s:14}, m:{x:325, y:601,  s:14},   texte:"DERRY/LONDONDERRY\nWalls"},
+  {id:"e_dunluce",  cls:"sombre", d:{x:623,  y:352, s:16}, m:{x:270, y:660,  s:17},   texte:"Dunluce\nCastle"},
+  {id:"e_channel",  cls:"mer",    d:{x:1007, y:298, s:19}, m:{x:665, y:600,  s:21},   texte:"North\nChannel"},
+  {id:"e_antrim",   cls:"region", d:{x:848,  y:329, s:18}, m:{x:501, y:635,  s:17},   texte:"ANTRIM"},
+  {id:"e_tyrone",   cls:"region", d:{x:660,  y:399, s:18}, m:{x:310, y:712,  s:17},   texte:"TYRONE"},
+  {id:"e_belfast",  cls:"blanc",  d:{x:1016, y:396, s:19}, m:{x:675, y:706,  s:16},   texte:"BELFAST"},
+  {id:"e_titanic",  cls:"blanc",  d:{x:1037, y:426, s:13}, m:{x:702, y:737,  s:14.5}, texte:"Titanic Belfast\nCity Hall"},
+  {id:"e_lough",    cls:"lac",    d:{x:813,  y:442, s:15}, m:{x:483, y:770,  s:19},   texte:"Lough\nNeagh"},
+  {id:"e_glenariff",cls:"sombre", d:{x:581,  y:465, s:14}, m:{x:227, y:797,  s:15},   texte:"Glenariff"},
+  {id:"e_forest",   cls:"sombre", d:{x:643,  y:490, s:14}, m:{x:300, y:824,  s:15},   texte:"Glenariff\nForest"},
+  {id:"e_fermanagh",cls:"region", d:{x:547,  y:497, s:18}, m:{x:197, y:831,  s:18},   texte:"FERMANAGH"},
+  {id:"e_lakelands",cls:"sombre", d:{x:585,  y:545, s:14}, m:{x:241, y:884,  s:15},   texte:"Fermanagh\nLakelands"},
+  {id:"e_armagh",   cls:"region", d:{x:769,  y:534, s:18}, m:{x:436, y:870,  s:17},   texte:"ARMAGH"},
+  {id:"e_down",     cls:"region", d:{x:963,  y:501, s:18}, m:{x:643, y:834,  s:18},   texte:"DOWN"},
+  {id:"e_mourne",   cls:"sombre", d:{x:875,  y:612, s:14}, m:{x:546, y:955,  s:16},   texte:"Mourne\nMountains"},
+  {id:"e_sea",      cls:"mer",    d:{x:706,  y:668, s:19}, m:{x:421, y:1026, s:19},   texte:"Irish Sea"}
 ];
+const MOBILE = window.matchMedia("(max-width:700px)");
+const place = t => MOBILE.matches ? t.m : t.d;
 const ORIGINE = {};
 TITRES.concat(ETIQUETTES).forEach(t => { ORIGINE[t.id] = {texte: t.texte}; });
 const CHAMPS_TEXTE = [
@@ -136,14 +137,14 @@ function majStatut(){
 
 function afficher(){
   const edit = peutModifier();
+  const st = t => { const p = place(t); return ' style="--x:' + p.x + '; --y:' + p.y + '; --s:' + p.s + '"'; };
   const t = id => TITRES.find(x => x.id === id);
-  const ancre = id => ' style="top:' + (t(id).y / 7.68) + '%"';
   document.getElementById("hero").innerHTML =
-    '<h1 class="t-ancre t-titre' + cls(edit) + '"' + ancre("t_titre") + attrs("t_titre", edit) + '>' + nl(bloc("t_titre").texte) + '</h1>' +
-    '<p class="t-ancre t-dates' + cls(edit) + '"' + ancre("t_dates") + attrs("t_dates", edit) + '>' + nl(bloc("t_dates").texte) + '</p>' +
-    '<a class="t-ancre t-lien' + cls(edit) + '" href="feuille-de-route.html"' + ancre("t_lien") + attrs("t_lien", edit) + '>' + nl(bloc("t_lien").texte) + '</a>' +
+    '<h1 class="t-ancre t-titre' + cls(edit) + '"' + st(t("t_titre")) + attrs("t_titre", edit) + '>' + nl(bloc("t_titre").texte) + '</h1>' +
+    '<p class="t-ancre t-dates' + cls(edit) + '"' + st(t("t_dates")) + attrs("t_dates", edit) + '>' + nl(bloc("t_dates").texte) + '</p>' +
+    '<a class="t-ancre t-lien' + cls(edit) + '" href="feuille-de-route.html"' + st(t("t_lien")) + attrs("t_lien", edit) + '>' + nl(bloc("t_lien").texte) + '</a>' +
     '<div class="etiquettes">' + ETIQUETTES.map(l =>
-      '<span class="etq ' + l.cls + cls(edit) + '" style="left:' + (l.x / 13.76) + '%; top:' + (l.y / 7.68) + '%; --s:' + l.s + '"' + attrs(l.id, edit) + '>' + nl(bloc(l.id).texte) + '</span>'
+      '<span class="etq ' + l.cls + cls(edit) + '"' + st(l) + attrs(l.id, edit) + '>' + nl(bloc(l.id).texte) + '</span>'
     ).join("") + '</div>';
   majStatut();
 }
@@ -174,14 +175,15 @@ document.addEventListener("click", e => {
   if (b.dataset.act === "edit"){ e.preventDefault(); ouvrir(b.dataset.id); }
 });
 
+MOBILE.addEventListener("change", afficher);
 afficher();
 
 // Connexion à la base en ligne (si elle n'est pas joignable, la page affiche les textes d'origine)
 (async function demarrer(){
   try{
-    P = await import("./partage.js?v=24");
+    P = await import("./partage.js?v=29");
     if (!(await P.connecter())) throw new Error("connexion impossible");
-    try{ C = await import("./cartes.js?v=24"); }catch(e){ C = null; }
+    try{ C = await import("./cartes.js?v=29"); }catch(e){ C = null; }
     editeur = P.estEditeur();
     P.installerBarre(ed => { editeur = ed; afficher(); });
     mode = "partage";
