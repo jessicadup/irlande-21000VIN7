@@ -190,7 +190,7 @@ afficher();
 // Connexion à la base en ligne
 (async function demarrer(){
   try{
-    P = await import("./partage.js?v=10");
+    P = await import("./partage.js?v=33");
     if (!(await P.connecter())) throw new Error("connexion impossible");
     try{ C = await import("./cartes.js?v=10"); }catch(e){ C = null; }
     editeur = P.estEditeur();

@@ -118,7 +118,7 @@ render();
 // Connexion à la base en ligne (si elle n'est pas joignable, la page marche comme avant, sur cet appareil)
 (async function demarrer(){
   try{
-    P = await import("./partage.js?v=13");
+    P = await import("./partage.js?v=33");
     if (!(await P.connecter())) throw new Error("connexion impossible");
     editeur = P.estEditeur();
     P.installerBarre(ed => { editeur = ed; render(); });

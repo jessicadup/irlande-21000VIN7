@@ -181,7 +181,7 @@ afficher();
 // Connexion à la base en ligne (si elle n'est pas joignable, la page affiche les textes d'origine)
 (async function demarrer(){
   try{
-    P = await import("./partage.js?v=29");
+    P = await import("./partage.js?v=33");
     if (!(await P.connecter())) throw new Error("connexion impossible");
     try{ C = await import("./cartes.js?v=29"); }catch(e){ C = null; }
     editeur = P.estEditeur();

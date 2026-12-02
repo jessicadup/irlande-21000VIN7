@@ -95,8 +95,14 @@ function injecterStyle(){
   .pm-bar{position:fixed; right:16px; bottom:calc(16px + env(safe-area-inset-bottom, 0px)); z-index:60; display:flex; align-items:center; gap:12px;
     background:var(--slate); border:1px solid rgba(139,154,150,0.3); border-radius:var(--radius); padding:8px 12px; font-size:0.82rem; color:var(--stone); box-shadow:0 4px 18px rgba(0,0,0,0.45);}
   .pm-bar.actif{border-color:var(--amber); color:var(--fog);}
+  .pm-bar[hidden], .pm-fab[hidden]{display:none;}
+  .pm-fab{position:fixed; right:16px; bottom:calc(16px + env(safe-area-inset-bottom, 0px)); z-index:60; width:34px; height:34px; padding:0; display:flex; align-items:center; justify-content:center;
+    border-radius:50%; cursor:pointer; background:rgba(42,51,57,0.45); border:1px solid rgba(139,154,150,0.22); color:var(--stone); opacity:0.5; transition:opacity 0.15s;}
+  .pm-fab:hover, .pm-fab:focus-visible{opacity:1;}
+  .pm-fab svg{width:16px; height:16px;}
   .pm-bar button, .pm-box button{font:inherit; cursor:pointer; border-radius:var(--radius); padding:6px 12px; border:1px solid var(--amber); background:transparent; color:var(--amber);}
   .pm-bar button:hover, .pm-box button:hover{background:var(--amber); color:var(--basalt);}
+  .pm-bar .pm-close{padding:2px 9px; line-height:1.3; border-color:var(--stone); color:var(--stone);}
   .pm-modal{position:fixed; inset:0; z-index:70; background:rgba(20,24,28,0.82); display:flex; align-items:center; justify-content:center; padding:16px;}
   .pm-modal[hidden]{display:none;}
   .pm-box{background:var(--slate); border:1px solid rgba(139,154,150,0.3); border-radius:var(--radius); padding:24px; width:100%; max-width:340px;}
@@ -115,7 +121,10 @@ export function installerBarre(onChange, onChangeMEP){
   injecterStyle();
   const bar = document.createElement("div");
   bar.className = "pm-bar";
-  bar.innerHTML = '<span class="pm-etat"></span><button type="button" class="pm-btn"></button>' + (onChangeMEP ? '<button type="button" class="pm-btn2"></button>' : '');
+  bar.innerHTML = '<span class="pm-etat"></span><button type="button" class="pm-btn"></button>' + (onChangeMEP ? '<button type="button" class="pm-btn2"></button>' : '') + '<button type="button" class="pm-close" aria-label="Fermer">×</button>';
+  const fab = document.createElement("button");
+  fab.type = "button"; fab.className = "pm-fab"; fab.title = "Modifier le site"; fab.setAttribute("aria-label", "Modifier le site");
+  fab.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
   const modal = document.createElement("div");
   modal.className = "pm-modal";
   modal.hidden = true;
@@ -124,13 +133,15 @@ export function installerBarre(onChange, onChangeMEP){
     '<div class="pm-err" role="alert"></div>' +
     '<div class="pm-actions"><button type="button" class="pm-cancel">Annuler</button><button type="submit" class="pm-ok">Valider</button></div></form>';
   document.body.appendChild(bar);
+  document.body.appendChild(fab);
   document.body.appendChild(modal);
 
   const etat = bar.querySelector(".pm-etat"), btn = bar.querySelector(".pm-btn");
   const input = modal.querySelector(".pm-input"), err = modal.querySelector(".pm-err");
   const btn2 = bar.querySelector(".pm-btn2");
   const titreModal = modal.querySelector("h3"), texteModal = modal.querySelector("p");
-  let cible = "fam";
+  const fermerBarre = bar.querySelector(".pm-close");
+  let cible = "fam", ouvert = false;   // ouvert = barre dépliée à la main (sans mode activé)
 
   function maj(){
     const ed = estEditeur();
@@ -143,6 +154,11 @@ export function installerBarre(onChange, onChangeMEP){
       etat.textContent = (ed ? "✏️ Modification activée" : "Lecture seule") + (m ? " · ↔ Mise en page" : "");
       btn2.textContent = m ? "Verrouiller la mise en page" : "Mise en page";
     }
+    // Discret : un petit cadenas ; la barre complète n'apparaît qu'au clic, ou tant qu'un mode est activé
+    const actif = ed || (btn2 ? estMiseEnPage() : false);
+    bar.hidden = !(actif || ouvert);
+    fab.hidden = !bar.hidden;
+    fermerBarre.hidden = actif;
   }
   function ouvrir(c){
     cible = c || "fam";
@@ -153,13 +169,15 @@ export function installerBarre(onChange, onChangeMEP){
   function fermer(){ modal.hidden = true; }
 
   btn.addEventListener("click", () => {
-    if (estEditeur()){ verrouiller(); maj(); if (onChange) onChange(false); }
+    if (estEditeur()){ verrouiller(); ouvert = false; maj(); if (onChange) onChange(false); }
     else ouvrir();
   });
   if (btn2) btn2.addEventListener("click", () => {
-    if (estMiseEnPage()){ verrouillerMEP(); maj(); onChangeMEP(false); }
+    if (estMiseEnPage()){ verrouillerMEP(); ouvert = false; maj(); onChangeMEP(false); }
     else ouvrir("mep");
   });
+  fab.addEventListener("click", () => { ouvert = true; maj(); });
+  fermerBarre.addEventListener("click", () => { ouvert = false; maj(); });
   modal.querySelector(".pm-cancel").addEventListener("click", fermer);
   modal.addEventListener("click", e => { if (e.target === modal) fermer(); });
   document.addEventListener("keydown", e => { if (e.key === "Escape") fermer(); });
