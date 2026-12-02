@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <title>Visites — Irlande du Nord</title>
-<link rel="stylesheet" href="css/style.css?v=30">
+<link rel="stylesheet" href="css/style.css?v=31">
 <style>
   body.visites{background:#0C0C0C;}
   /* Menu : mêmes liens, posés sur l'image, alignés à droite */
@@ -30,16 +30,20 @@
   .scene{position:fixed; inset:0; container-type:size; overflow:hidden;}
   .toile, .defile{--u:min(0.07267cqw, 0.13021cqh);}
   .toile{position:absolute; z-index:1; top:0; left:50%; transform:translateX(-50%); width:calc(1376 * var(--u)); height:calc(768 * var(--u));
-    background:url("fond-visites.jpg?v=30") 0 0 / 100% 100% no-repeat;
+    background:url("fond-visites.jpg?v=31") 0 0 / 100% 100% no-repeat;
     -webkit-mask-image:linear-gradient(to bottom, #000 96%, transparent); mask-image:linear-gradient(to bottom, #000 96%, transparent);}
   /* fenêtre plus large que l'image : bords fondus à gauche et à droite */
   .scene.etroit .toile{-webkit-mask-image:linear-gradient(to right, transparent, #000 5%, #000 95%, transparent), linear-gradient(to bottom, #000 96%, transparent);
     -webkit-mask-composite:source-in; mask-image:linear-gradient(to right, transparent, #000 5%, #000 95%, transparent), linear-gradient(to bottom, #000 96%, transparent); mask-composite:intersect;}
-  .defile{position:absolute; z-index:2; top:calc(290 * var(--u)); bottom:0; left:50%; transform:translateX(-50%); width:calc(468 * var(--u)); min-width:320px;
-    overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:var(--stone) transparent;
-    -webkit-mask-image:linear-gradient(to bottom, transparent, #000 22px); mask-image:linear-gradient(to bottom, transparent, #000 22px);}
+  .defile{position:absolute; z-index:2; top:calc(320 * var(--u)); height:calc(380 * var(--u)); left:50%; transform:translateX(-50%); width:calc(560 * var(--u)); min-width:min(300px, 94vw); min-height:160px;
+    overflow-y:auto; overscroll-behavior:contain; scrollbar-width:none;
+    -webkit-mask-image:linear-gradient(to bottom, transparent, #000 22px, #000 calc(100% - 22px), transparent); mask-image:linear-gradient(to bottom, transparent, #000 22px, #000 calc(100% - 22px), transparent);}
+  .defile::-webkit-scrollbar{display:none;}
+  /* Barre de défilement au bord droit de la page : elle fait défiler le cadre */
+  .rail{position:fixed; top:0; right:0; bottom:0; width:14px; overflow-y:scroll; z-index:40; scrollbar-width:thin; scrollbar-color:var(--stone) transparent;}
+  .rail[hidden]{display:none;}
+  #rail-cale{width:1px;}
   .defile .columns-divider{margin-top:24px;}
-  .cale{height:0;}
 
   .txt{position:absolute; z-index:2; margin:0; white-space:nowrap; line-height:1.15;
     left:calc(var(--x) * var(--u)); top:calc(var(--y) * var(--u)); font-size:calc(var(--s) * var(--u));}
@@ -56,15 +60,14 @@
   .deplace{cursor:move; touch-action:none; user-select:none; -webkit-user-select:none; outline:1px dashed var(--sea); outline-offset:3px;}
   .deplace.modif{outline-color:var(--amber);}
 
-  @media (max-width:900px){
+  @media (max-width:900px) and (orientation:portrait){
     .toile, .defile{--u:0.13021cqw;}
-    .toile{left:0; transform:none; width:100%; height:calc(470 * var(--u)); background-image:url("fond-visites-m-haut.webp?v=30");
+    .toile{left:0; transform:none; width:100%; height:calc(470 * var(--u)); background-image:url("fond-visites-m-haut.webp?v=31");
       -webkit-mask-image:none; mask-image:none;}
     .scene.etroit .toile{-webkit-mask-image:none; mask-image:none;}
     .scene::after{content:""; position:absolute; z-index:0; left:0; right:0; bottom:0; height:calc(366 * 0.13021cqw); pointer-events:none;
-      background:url("fond-visites-m-bas.webp?v=30") center bottom / 100% 100% no-repeat;}
-    .defile{top:calc(470 * var(--u)); left:0; right:0; transform:none; width:auto; min-width:0; padding:0 16px;}
-    .cale{height:calc(330 * var(--u));}
+      background:url("fond-visites-m-bas.webp?v=31") center bottom / 100% 100% no-repeat;}
+    .defile{top:calc(470 * var(--u)); height:auto; bottom:calc(322 * var(--u)); left:0; right:0; transform:none; width:auto; min-width:0; padding:0 16px;}
     .t-sous{white-space:normal; width:calc(365 * var(--u));}
   }
 </style>
@@ -92,6 +95,8 @@
 <div class="scene" id="scene">
   <div class="toile" id="toile"><div id="textes"></div></div>
 
+  <div class="rail" id="rail" hidden><div id="rail-cale"></div></div>
+
   <div class="defile" id="defile">
     <div class="colonne">
       <div id="sync" hidden style="color:#E6E9EC; font-family:'JetBrains Mono',monospace; font-size:0.78rem; margin-bottom:14px;"></div>
@@ -105,7 +110,6 @@
 
     <div class="columns-divider"></div>
     <footer>Site privé — lien non référencé, à ne partager qu'en famille</footer>
-    <div class="cale"></div>
   </div>
 </div>
 
@@ -136,7 +140,7 @@ const TEXTES = {
   v_nord:    {tag:"span", cls:"t-creme c",  d:{x:1089, y:157, s:19}, m:{x:699, y:352, s:22}, texte:"N"},
   v_titanic: {tag:"span", cls:"t-script c", d:{x:122,  y:236, s:26}, m:{x:98,  y:256, s:22}, texte:"Titanic Belfast"}
 };
-const MOBILE = window.matchMedia("(max-width:900px)");   // même seuil que la mise en page téléphone
+const MOBILE = window.matchMedia("(max-width:900px) and (orientation:portrait)");   // même seuil que la mise en page téléphone
 const CHAMPS_TEXTE = [
   {cle:"texte", label:"Texte (Entrée = nouvelle ligne)", type:"long", requis:true}
 ];
@@ -307,10 +311,31 @@ const unite = () => MOBILE.matches ? scene.clientWidth * 0.0013021 : Math.min(sc
 // Fenêtre plus large que l'image : on fond les bords gauche et droit
 const regler = () => scene.classList.toggle("etroit", !MOBILE.matches && scene.clientWidth / scene.clientHeight > 1376 / 768 + 0.01);
 window.addEventListener("resize", regler); regler();
+// Barre de défilement au bord droit : elle suit le cadre dans les deux sens
+const defile = document.getElementById("defile"), rail = document.getElementById("rail"), cale = document.getElementById("rail-cale");
+const coef = () => (cale.offsetHeight - rail.clientHeight) / Math.max(1, defile.scrollHeight - defile.clientHeight);
+function majRail(){
+  const actif = defile.scrollHeight > defile.clientHeight + 1;
+  rail.hidden = !actif;
+  if (!actif) return;
+  cale.style.height = (defile.scrollHeight * rail.clientHeight / defile.clientHeight) + "px";
+  const v = defile.scrollTop * coef();
+  if (Math.abs(rail.scrollTop - v) > 1) rail.scrollTop = v;
+}
+defile.addEventListener("scroll", () => {
+  const v = defile.scrollTop * coef();
+  if (Math.abs(rail.scrollTop - v) > 1) rail.scrollTop = v;
+});
+rail.addEventListener("scroll", () => {
+  const v = rail.scrollTop / coef();
+  if (Math.abs(defile.scrollTop - v) > 1) defile.scrollTop = v;
+});
+if (window.ResizeObserver){ const ro = new ResizeObserver(majRail); ro.observe(defile); ro.observe(defile.querySelector(".colonne")); }
+window.addEventListener("resize", majRail);
 // La molette fonctionne partout sur la page : elle fait défiler les cadres
 window.addEventListener("wheel", e => {
   const d = document.getElementById("defile");
-  if (d.contains(e.target) || e.ctrlKey) return;
+  if (d.contains(e.target) || rail.contains(e.target) || e.ctrlKey) return;
   d.scrollTop += e.deltaY;
 }, {passive:true});
 const zone = document.getElementById("textes");
@@ -344,9 +369,9 @@ afficher();
 // Connexion à la base en ligne (si elle n'est pas joignable, la page affiche les cartes d'origine)
 (async function demarrer(){
   try{
-    P = await import("./partage.js?v=30");
+    P = await import("./partage.js?v=31");
     if (!(await P.connecter())) throw new Error("connexion impossible");
-    try{ C = await import("./cartes.js?v=30"); }catch(e){ C = null; }
+    try{ C = await import("./cartes.js?v=31"); }catch(e){ C = null; }
     editeur = P.estEditeur();
     mep = P.estMiseEnPage();
     P.installerBarre(ed => { editeur = ed; afficher(); }, m => { mep = m; afficher(); });
