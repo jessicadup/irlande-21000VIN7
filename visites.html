@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <title>Visites — Irlande du Nord</title>
-<link rel="stylesheet" href="css/style.css?v=31">
+<link rel="stylesheet" href="css/style.css?v=32">
 <style>
   body.visites{background:#0C0C0C;}
   /* Menu : mêmes liens, posés sur l'image, alignés à droite */
@@ -28,14 +28,18 @@
   html, body.visites{height:100%; overflow:hidden;}
   body.visites header.site-header{position:fixed;}
   .scene{position:fixed; inset:0; container-type:size; overflow:hidden;}
-  .toile, .defile{--u:min(0.07267cqw, 0.13021cqh);}
+  .toile, .defile, .cadre-mep{--u:min(0.07267cqw, 0.13021cqh); --ox:calc(50cqw - 688 * var(--u));}
   .toile{position:absolute; z-index:1; top:0; left:50%; transform:translateX(-50%); width:calc(1376 * var(--u)); height:calc(768 * var(--u));
-    background:url("fond-visites.jpg?v=31") 0 0 / 100% 100% no-repeat;
+    background:url("fond-visites.jpg?v=32") 0 0 / 100% 100% no-repeat;
     -webkit-mask-image:linear-gradient(to bottom, #000 96%, transparent); mask-image:linear-gradient(to bottom, #000 96%, transparent);}
   /* fenêtre plus large que l'image : bords fondus à gauche et à droite */
   .scene.etroit .toile{-webkit-mask-image:linear-gradient(to right, transparent, #000 5%, #000 95%, transparent), linear-gradient(to bottom, #000 96%, transparent);
     -webkit-mask-composite:source-in; mask-image:linear-gradient(to right, transparent, #000 5%, #000 95%, transparent), linear-gradient(to bottom, #000 96%, transparent); mask-composite:intersect;}
-  .defile{position:absolute; z-index:2; top:calc(320 * var(--u)); height:calc(380 * var(--u)); left:50%; transform:translateX(-50%); width:calc(560 * var(--u)); min-width:min(300px, 94vw); min-height:160px;
+  .defile, .cadre-mep{position:absolute; z-index:2; top:calc(320 * var(--u)); height:calc(380 * var(--u)); left:50%; transform:translateX(-50%); width:calc(560 * var(--u)); min-width:min(300px, 94vw); min-height:160px;}
+  /* cadre déplacé / redimensionné par la mise en page : x, y, largeur, hauteur enregistrés (en unités de l'image) */
+  .defile.perso, .cadre-mep.perso{left:calc(var(--ox) + (var(--cx) - var(--cw) / 2) * var(--u)); top:calc(var(--cy) * var(--u)); width:calc(var(--cw) * var(--u)); height:calc(var(--ch) * var(--u));
+    right:auto; bottom:auto; transform:none; min-width:0;}
+  .defile{
     overflow-y:auto; overscroll-behavior:contain; scrollbar-width:none;
     -webkit-mask-image:linear-gradient(to bottom, transparent, #000 22px, #000 calc(100% - 22px), transparent); mask-image:linear-gradient(to bottom, transparent, #000 22px, #000 calc(100% - 22px), transparent);}
   .defile::-webkit-scrollbar{display:none;}
@@ -44,6 +48,13 @@
   .rail[hidden]{display:none;}
   #rail-cale{width:1px;}
   .defile .columns-divider{margin-top:24px;}
+  /* Mode « Mise en page » : cadre cerclé, poignée pour le déplacer (en haut) et pour l'agrandir (coin) */
+  .cadre-mep{z-index:45; pointer-events:none; outline:1px dashed var(--amber);}
+  .cadre-mep[hidden]{display:none;}
+  .p-move{position:absolute; left:0; top:-30px; height:28px; padding:0 12px; display:flex; align-items:center; background:var(--amber); color:var(--basalt);
+    font-family:'JetBrains Mono',monospace; font-size:0.72rem; cursor:move; pointer-events:auto; touch-action:none; user-select:none; -webkit-user-select:none;}
+  .p-size{position:absolute; right:-1px; bottom:-1px; width:30px; height:30px; background:var(--amber); cursor:nwse-resize; pointer-events:auto; touch-action:none;
+    clip-path:polygon(100% 0, 100% 100%, 0 100%);}
 
   .txt{position:absolute; z-index:2; margin:0; white-space:nowrap; line-height:1.15;
     left:calc(var(--x) * var(--u)); top:calc(var(--y) * var(--u)); font-size:calc(var(--s) * var(--u));}
@@ -61,13 +72,14 @@
   .deplace.modif{outline-color:var(--amber);}
 
   @media (max-width:900px) and (orientation:portrait){
-    .toile, .defile{--u:0.13021cqw;}
-    .toile{left:0; transform:none; width:100%; height:calc(470 * var(--u)); background-image:url("fond-visites-m-haut.webp?v=31");
+    .toile, .defile, .cadre-mep{--u:0.13021cqw; --ox:0px;}
+    .toile{left:0; transform:none; width:100%; height:calc(470 * var(--u)); background-image:url("fond-visites-m-haut.webp?v=32");
       -webkit-mask-image:none; mask-image:none;}
     .scene.etroit .toile{-webkit-mask-image:none; mask-image:none;}
     .scene::after{content:""; position:absolute; z-index:0; left:0; right:0; bottom:0; height:calc(366 * 0.13021cqw); pointer-events:none;
-      background:url("fond-visites-m-bas.webp?v=31") center bottom / 100% 100% no-repeat;}
-    .defile{top:calc(470 * var(--u)); height:auto; bottom:calc(322 * var(--u)); left:0; right:0; transform:none; width:auto; min-width:0; padding:0 16px;}
+      background:url("fond-visites-m-bas.webp?v=32") center bottom / 100% 100% no-repeat;}
+    .defile, .cadre-mep{top:calc(470 * var(--u)); height:auto; bottom:calc(322 * var(--u)); left:0; right:0; transform:none; width:auto; min-width:0;}
+    .defile{padding:0 16px;}
     .t-sous{white-space:normal; width:calc(365 * var(--u));}
   }
 </style>
@@ -94,6 +106,8 @@
 
 <div class="scene" id="scene">
   <div class="toile" id="toile"><div id="textes"></div></div>
+
+  <div class="cadre-mep" id="cadre-mep" hidden><div class="p-move">↔ Cadre</div><div class="p-size"></div></div>
 
   <div class="rail" id="rail" hidden><div id="rail-cale"></div></div>
 
@@ -220,7 +234,7 @@ function majStatut(){
   let msg = statutTemp;
   if (!msg && mode === "partage" && (editeur || mep)){
     msg = (editeur ? (C ? "✏️ Modification activée : clique sur un texte pour le changer. " : "Le fichier cartes.js n'a pas pu être chargé : modification impossible. ") : "") +
-          (mep ? "↔ Mise en page activée : fais glisser un texte pour le déplacer." : "");
+          (mep ? "↔ Mise en page activée : fais glisser un texte ou le cadre ; le coin agrandit le cadre." : "");
   }
   const el = document.getElementById("sync");
   el.textContent = msg; el.hidden = !msg;
@@ -237,6 +251,7 @@ function afficher(){
   }).join("");
   document.getElementById("liste").innerHTML = liste.map(c => carte(c, edit)).join("");
   document.getElementById("ajout").innerHTML = edit ? '<button type="button" class="btn" data-act="add">+ Ajouter une visite</button>' : "";
+  appliquerCadre();
   majStatut();
 }
 
@@ -311,6 +326,50 @@ const unite = () => MOBILE.matches ? scene.clientWidth * 0.0013021 : Math.min(sc
 // Fenêtre plus large que l'image : on fond les bords gauche et droit
 const regler = () => scene.classList.toggle("etroit", !MOBILE.matches && scene.clientWidth / scene.clientHeight > 1376 / 768 + 0.01);
 window.addEventListener("resize", regler); regler();
+// Cadre des visites : position et taille (x, y = centre en haut ; w, h), enregistrées pour cet appareil
+const cadre = document.getElementById("cadre-mep");
+const cadreSauve = () => {
+  const p = textes && textes.v_cadre && textes.v_cadre["p" + cle()];
+  return (p && [p.x, p.y, p.w, p.h].every(v => isFinite(v))) ? {x:p.x, y:p.y, w:p.w, h:p.h} : null;
+};
+const geoDefaut = () => MOBILE.matches
+  ? {x:384, y:470, w:768, h:Math.round(scene.clientHeight / unite() - 792)}
+  : {x:688, y:320, w:560, h:380};
+const geo = () => cadreSauve() || geoDefaut();
+function poserCadre(g){
+  [document.getElementById("defile"), cadre].forEach(el => {
+    el.classList.toggle("perso", !!g);
+    ["cx", "cy", "cw", "ch"].forEach((k, i) => g ? el.style.setProperty("--" + k, [g.x, g.y, g.w, g.h][i]) : el.style.removeProperty("--" + k));
+  });
+}
+function appliquerCadre(){ poserCadre(cadreSauve()); cadre.hidden = !peutDeplacer(); }
+let cg = null;
+cadre.addEventListener("pointerdown", e => {
+  const h = e.target.closest && e.target.closest(".p-move, .p-size");
+  if (!h || !peutDeplacer()) return;
+  e.preventDefault();
+  cg = {type: h.classList.contains("p-size") ? "size" : "move", sx:e.clientX, sy:e.clientY, g:geo(), n:null};
+  try{ h.setPointerCapture(e.pointerId); }catch(x){}
+});
+cadre.addEventListener("pointermove", e => {
+  if (!cg) return;
+  const k = 1 / unite(), dx = (e.clientX - cg.sx) * k, dy = (e.clientY - cg.sy) * k, g = cg.g;
+  let n;
+  if (cg.type === "move") n = {x:g.x + dx, y:g.y + dy, w:g.w, h:g.h};
+  else {
+    const w = Math.max(240, g.w + dx), h = Math.max(140, g.h + dy);
+    n = {x:(g.x - g.w / 2) + w / 2, y:g.y, w:w, h:h};   // coin haut-gauche fixe
+  }
+  Object.keys(n).forEach(c => n[c] = Math.round(n[c]));
+  cg.n = n; poserCadre(n);
+});
+cadre.addEventListener("pointerup", () => {
+  if (!cg) return;
+  const c = cg; cg = null;
+  if (c.n) ecrirePos("v_cadre", c.n);
+});
+cadre.addEventListener("pointercancel", () => { if (cg){ cg = null; afficher(); } });
+
 // Barre de défilement au bord droit : elle suit le cadre dans les deux sens
 const defile = document.getElementById("defile"), rail = document.getElementById("rail"), cale = document.getElementById("rail-cale");
 const coef = () => (cale.offsetHeight - rail.clientHeight) / Math.max(1, defile.scrollHeight - defile.clientHeight);
@@ -369,9 +428,9 @@ afficher();
 // Connexion à la base en ligne (si elle n'est pas joignable, la page affiche les cartes d'origine)
 (async function demarrer(){
   try{
-    P = await import("./partage.js?v=31");
+    P = await import("./partage.js?v=32");
     if (!(await P.connecter())) throw new Error("connexion impossible");
-    try{ C = await import("./cartes.js?v=31"); }catch(e){ C = null; }
+    try{ C = await import("./cartes.js?v=32"); }catch(e){ C = null; }
     editeur = P.estEditeur();
     mep = P.estMiseEnPage();
     P.installerBarre(ed => { editeur = ed; afficher(); }, m => { mep = m; afficher(); });
