@@ -55,8 +55,7 @@
     <div class="stat"><span class="num" id="s-f3">—</span><span class="label" id="l-f3">Famille N°3</span></div>
     <div class="stat"><span class="num" id="s-pp">—</span><span class="label">Par personne (8)</span></div>
   </div>
-  <div id="infos" style="margin-bottom:12px;"></div>
-  <div id="sync" style="color:var(--stone); font-family:'JetBrains Mono',monospace; font-size:0.78rem; margin-bottom:28px;"></div>
+  <div id="infos" style="margin-bottom:40px;"></div>
 
   <div class="table-wrap">
     <table>
@@ -238,16 +237,7 @@ const SEL_SAISIE = ".in-prix, .in-statut, .in-taux, .in-mode, .in-part, .in-mont
 const enSaisie = () => { const a = document.activeElement; return !!(a && a.matches && a.matches(SEL_SAISIE)); };
 const montantTexte = v => (v === null || v === undefined) ? "" : String(v).replace(".", ",");
 
-function majStatut(){
-  let msg = statutTemp;
-  if (!msg){
-    if (mode === "partage") msg = editeur
-      ? "✏️ Modification activée : chaque changement est enregistré pour toute la famille."
-      : "● Tarifs partagés avec la famille. Pour modifier, clique sur « Modifier » (en bas à droite) et entre le code familial.";
-    else msg = "Valeurs d'origine du site (la base partagée n'est pas joignable : modifications impossibles).";
-  }
-  document.getElementById("sync").textContent = msg;
-}
+function majStatut(){}
 
 function afficher(){
   const r = calculer();
@@ -397,11 +387,9 @@ afficher();
     editeur = P.estEditeur();
     P.installerBarre(ed => { editeur = ed; afficher(); });
     mode = "partage";
-    document.getElementById("sync").textContent = "Connexion aux tarifs partagés…";
     P.ecouter("budget", (data, deCache) => {
       budgetData = data; recalculer();
       if (enSaisie()) renduEnAttente = true; else afficher();
-      if (deCache) document.getElementById("sync").textContent = "○ Dernières données reçues (en attente de connexion).";
     }, err => {
       mode = "local"; budgetData = null; logData = null; recalculer();
       statutTemp = "Tarifs partagés indisponibles (" + (err && err.code ? err.code : "erreur") + ") : valeurs d'origine du site affichées.";

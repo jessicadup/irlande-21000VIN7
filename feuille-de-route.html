@@ -40,8 +40,7 @@
 
 <main>
   <span class="page-kicker">Jour par jour</span>
-  <h1 class="page-title">Feuille de route</h1>
-  <div id="sync" style="color:var(--stone); font-family:'JetBrains Mono',monospace; font-size:0.78rem; margin:6px 0 28px;"></div>
+  <h1 class="page-title" style="margin-bottom:32px;">Feuille de route</h1>
 
   <div id="infos"></div>
   <div class="ajout ajout-infos" id="ajout-infos"></div>
@@ -185,16 +184,7 @@ function carteEtape(c, edit){
   '</div>';
 }
 
-function majStatut(){
-  let msg = statutTemp;
-  if (!msg){
-    if (mode === "partage") msg = editeur
-      ? (C ? "✏️ Modification activée : chaque changement est enregistré pour toute la famille." : "Le fichier cartes.js n'a pas pu être chargé : modification impossible.")
-      : "● Feuille de route partagée avec la famille. Pour modifier, clique sur « Modifier » (en bas à droite) et entre le code familial.";
-    else msg = "Valeurs d'origine du site (la base partagée n'est pas joignable : modifications impossibles).";
-  }
-  document.getElementById("sync").textContent = msg;
-}
+function majStatut(){}
 
 function afficher(){
   const edit = peutModifier();
@@ -256,10 +246,8 @@ afficher();
     editeur = P.estEditeur();
     P.installerBarre(ed => { editeur = ed; afficher(); });
     mode = "partage";
-    document.getElementById("sync").textContent = "Connexion à la feuille de route partagée…";
     P.ecouter("feuille", (data, deCache) => {
       donnees = data; afficher();
-      if (deCache) document.getElementById("sync").textContent = "○ Dernières données reçues (en attente de connexion).";
     }, err => {
       mode = "local"; donnees = null;
       statutTemp = "Feuille de route partagée indisponible (" + (err && err.code ? err.code : "erreur") + ") : cartes d'origine affichées.";

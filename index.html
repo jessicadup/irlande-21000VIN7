@@ -67,7 +67,6 @@
   </div>
 </header>
 
-<div id="sync" hidden style="position:absolute; top:64px; left:24px; z-index:5; color:#E6E9EC; font-family:'JetBrains Mono',monospace; font-size:0.78rem;"></div>
 
 <main class="hero" id="hero"></main>
 
@@ -126,14 +125,7 @@ const bloc = id => Object.assign({}, ORIGINE[id], (donnees && donnees[id] && typ
 const attrs = (id, edit) => edit ? ' data-act="edit" data-id="' + id + '" title="Modifier ce texte"' : '';
 const cls = edit => edit ? ' modif' : '';
 
-function majStatut(){
-  let msg = statutTemp;
-  if (!msg && mode === "partage" && editeur){
-    msg = C ? "✏️ Modification activée : clique sur un texte pour le changer." : "Le fichier cartes.js n'a pas pu être chargé : modification impossible.";
-  }
-  const el = document.getElementById("sync");
-  el.textContent = msg; el.hidden = !msg;
-}
+function majStatut(){}
 
 function afficher(){
   const edit = peutModifier();
