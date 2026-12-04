@@ -5,11 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <title>Logements — Irlande du Nord</title>
-<link rel="stylesheet" href="css/style.css?v=28">
+<link rel="stylesheet" href="css/style.css?v=35">
 <style>
+  body.logements{background:#0C0C0C;}
+  /* Menu : mêmes liens, posés sur l'image, alignés à droite */
+  body.logements header.site-header{position:absolute; top:0; left:0; right:0; background:transparent; backdrop-filter:none; border-bottom:0;}
+  body.logements .brand{display:none;}
+  body.logements .nav-wrap{justify-content:flex-end;}
+
+  .small{color:var(--stone); font-size:0.82rem;}
   .etape{margin-bottom:40px;}
   .etape h2{font-size:1.3rem; margin-bottom:4px;}
-  .small{color:var(--stone); font-size:0.82rem;}
   .tag.st-etude{color:var(--stone); border-color:var(--stone);}
   .tag.st-retenu{color:var(--amber); border-color:var(--amber);}
   .tag.st-reserve{color:var(--sea); border-color:var(--sea);}
@@ -18,9 +24,70 @@
   .btn.discret{border-color:var(--stone); color:var(--stone);}
   .actions{margin-top:14px; display:flex; gap:8px; flex-wrap:wrap;}
   .ajout{margin-top:16px;}
+
+  /* Page figée : le fond, le menu et les titres ne bougent pas, seuls les cadres du centre défilent.
+     --u = 1 unité de l'image (1376 px de large sur ordinateur, 768 px sur téléphone) */
+  html, body.logements{height:100%; overflow:hidden;}
+  body.logements header.site-header{position:fixed;}
+  .scene{position:fixed; inset:0; container-type:size; overflow:hidden;}
+  .toile, .toile-bas, .defile, .cadre-mep{--u:min(0.07267cqw, 0.13021cqh); --ox:calc(50cqw - 688 * var(--u));}
+  .toile-bas{display:none;}
+  .toile{position:absolute; z-index:1; top:0; left:50%; transform:translateX(-50%); width:calc(1376 * var(--u)); height:calc(768 * var(--u));
+    background:url("fond-logements.jpg?v=35") 0 0 / 100% 100% no-repeat;
+    -webkit-mask-image:linear-gradient(to bottom, #000 96%, transparent); mask-image:linear-gradient(to bottom, #000 96%, transparent);}
+  /* fenêtre plus large que l'image : bords fondus à gauche et à droite */
+  .scene.etroit .toile{-webkit-mask-image:linear-gradient(to right, transparent, #000 5%, #000 95%, transparent), linear-gradient(to bottom, #000 96%, transparent);
+    -webkit-mask-composite:source-in; mask-image:linear-gradient(to right, transparent, #000 5%, #000 95%, transparent), linear-gradient(to bottom, #000 96%, transparent); mask-composite:intersect;}
+  .defile, .cadre-mep{position:absolute; z-index:2; top:calc(170 * var(--u)); height:calc(380 * var(--u)); left:50%; transform:translateX(-50%); width:calc(560 * var(--u)); min-width:min(300px, 94vw); min-height:160px;}
+  /* cadre déplacé / redimensionné par la mise en page : x, y, largeur, hauteur enregistrés (en unités de l'image) */
+  .defile.perso, .cadre-mep.perso{left:calc(var(--ox) + (var(--cx) - var(--cw) / 2) * var(--u)); top:calc(var(--cy) * var(--u)); width:calc(var(--cw) * var(--u)); height:calc(var(--ch) * var(--u));
+    right:auto; bottom:auto; transform:none; min-width:0;}
+  .defile{
+    overflow-y:auto; overscroll-behavior:contain; scrollbar-width:none;
+    -webkit-mask-image:linear-gradient(to bottom, transparent, #000 22px, #000 calc(100% - 22px), transparent); mask-image:linear-gradient(to bottom, transparent, #000 22px, #000 calc(100% - 22px), transparent);}
+  .defile::-webkit-scrollbar{display:none;}
+  /* Barre de défilement au bord droit de la page : elle fait défiler le cadre */
+  .rail{position:fixed; top:0; right:0; bottom:0; width:14px; overflow-y:scroll; z-index:40; scrollbar-width:thin; scrollbar-color:var(--stone) transparent;}
+  .rail[hidden]{display:none;}
+  #rail-cale{width:1px;}
+  .defile .columns-divider{margin-top:24px;}
+  /* Mode « Mise en page » : cadre cerclé, poignée pour le déplacer (en haut) et pour l'agrandir (coin) */
+  .cadre-mep{z-index:45; pointer-events:none; outline:1px dashed var(--amber);}
+  .cadre-mep[hidden]{display:none;}
+  .p-move{position:absolute; left:0; top:-30px; height:28px; padding:0 12px; display:flex; align-items:center; background:var(--amber); color:var(--basalt);
+    font-family:'JetBrains Mono',monospace; font-size:0.72rem; cursor:move; pointer-events:auto; touch-action:none; user-select:none; -webkit-user-select:none;}
+  .p-size{position:absolute; right:-1px; bottom:-1px; width:30px; height:30px; background:var(--amber); cursor:nwse-resize; pointer-events:auto; touch-action:none;
+    clip-path:polygon(100% 0, 100% 100%, 0 100%);}
+
+  .txt{position:absolute; z-index:2; margin:0; white-space:nowrap; line-height:1.15;
+    left:calc(var(--x) * var(--u)); top:calc((var(--y) - var(--oy, 0)) * var(--u)); font-size:calc(var(--s) * var(--u));}
+  .txt.g{transform:translate(0,-50%);}
+  .txt.c{transform:translate(-50%,-50%); text-align:center;}
+  .t-titre{font-family:serif; font-variant:small-caps; font-weight:600; color:#EBD6B8; letter-spacing:-0.01em; line-height:1.1; text-shadow:0 2px 8px rgba(0,0,0,0.45);}
+  .t-sous{font-family:'Work Sans', sans-serif; color:#E6E9EC;}
+  .t-creme{color:#E8C9A0; font-family:'Work Sans', sans-serif;}
+  .t-script{color:#EDDDBB; font-family:'Fraunces', serif; font-style:italic; font-weight:400;}
+
+  /* Mode « Modifier » : textes cerclés en pointillé ambre ; mode « Mise en page » : textes déplaçables */
+  .modif{cursor:pointer; outline:1px dashed var(--amber); outline-offset:3px;}
+  .modif:hover{background:rgba(224,164,88,0.18);}
+  .deplace{cursor:move; touch-action:none; user-select:none; -webkit-user-select:none; outline:1px dashed var(--sea); outline-offset:3px;}
+  .deplace.modif{outline-color:var(--amber);}
+
+  @media (max-width:900px) and (orientation:portrait){
+    .toile, .toile-bas, .defile, .cadre-mep{--u:0.13021cqw; --ox:0px;}
+    .toile{left:0; transform:none; width:100%; height:calc(300 * var(--u)); background-image:url("fond-logements-m-haut.webp?v=35");
+      -webkit-mask-image:none; mask-image:none;}
+    .scene.etroit .toile{-webkit-mask-image:none; mask-image:none;}
+    .toile-bas{display:block; position:absolute; z-index:1; left:0; right:0; bottom:0; height:calc(376 * var(--u));
+      background:url("fond-logements-m-bas.webp?v=35") center bottom / 100% 100% no-repeat;}
+    .defile, .cadre-mep{top:calc(300 * var(--u)); height:auto; bottom:calc(376 * var(--u)); left:0; right:0; transform:none; width:auto; min-width:0;}
+    .defile{padding:0 16px;}
+    .txt.enroule{white-space:normal; width:calc(var(--w) * var(--u));}
+  }
 </style>
 </head>
-<body>
+<body class="logements">
 
 <header class="site-header">
   <div class="nav-wrap">
@@ -38,31 +105,37 @@
     </nav>
   </div>
 </header>
-<div class="columns-divider"></div>
-
-<main>
-  <span class="page-kicker">Hébergements</span>
-  <h1 class="page-title" style="margin-bottom:32px;">Logements</h1>
-
-  <section class="etape">
-    <h2>Belfast</h2>
-    <div class="meta" style="margin-bottom:16px;">4 nuits · du 11 au 15 avril</div>
-    <div id="liste-belfast"></div>
-    <div class="ajout" id="ajout-belfast"></div>
-  </section>
-
-  <section class="etape">
-    <h2>Dublin</h2>
-    <div class="meta" style="margin-bottom:16px;">1 nuit · le 15 avril</div>
-    <div id="liste-dublin"></div>
-    <div class="ajout" id="ajout-dublin"></div>
-  </section>
-</main>
 
 
-<div class="columns-divider"></div>
-<footer>Site privé — lien non référencé, à ne partager qu'en famille</footer>
+<div class="scene" id="scene">
+  <div class="toile" id="toile"><div id="textes-h"></div></div>
+  <div class="toile-bas" id="toile-bas"><div id="textes-b"></div></div>
 
+  <div class="cadre-mep" id="cadre-mep" hidden><div class="p-move">↔ Cadre</div><div class="p-size"></div></div>
+
+  <div class="rail" id="rail" hidden><div id="rail-cale"></div></div>
+
+  <div class="defile" id="defile">
+    <div class="colonne">
+      <section class="etape">
+        <h2>Belfast</h2>
+        <div class="meta" style="margin-bottom:16px;">4 nuits · du 11 au 15 avril</div>
+        <div id="liste-belfast"></div>
+        <div class="ajout" id="ajout-belfast"></div>
+      </section>
+
+      <section class="etape">
+        <h2>Dublin</h2>
+        <div class="meta" style="margin-bottom:16px;">1 nuit · le 15 avril</div>
+        <div id="liste-dublin"></div>
+        <div class="ajout" id="ajout-dublin"></div>
+      </section>
+    </div>
+
+    <div class="columns-divider"></div>
+    <footer>Site privé — lien non référencé, à ne partager qu'en famille</footer>
+  </div>
+</div>
 
 <script>
 const ETAPES = [{id:"belfast", nom:"Belfast"}, {id:"dublin", nom:"Dublin"}];
@@ -72,6 +145,18 @@ const STATUTS = {
   reserve: {label:"Réservé",   cls:"st-reserve"}
 };
 const ORIGINE = [];   // aucune annonce d'origine : tout se saisit sur le site
+// Textes posés sur l'image de fond (modifiables sur le site ; enregistrés dans le document « accueil », identifiants v_…)
+const TEXTES = {
+  l_titre: {tag:"h1",   cls:"t-titre g",   zone:"h", d:{x:218,  y:100, s:44}, m:{x:226, y:170,  s:42}, texte:"Hébergements"},
+  l_bb:    {tag:"span", cls:"t-creme c",   zone:"b", d:{x:238,  y:612, s:22}, m:{x:94,  y:1098, s:24}, texte:"B&B"},
+  l_self:  {tag:"span", cls:"t-creme c",   zone:"b", d:{x:472,  y:700, s:19}, m:{x:305, y:1152, s:20}, texte:"Self-catering\napartment"},
+  l_glamp: {tag:"span", cls:"t-creme c enroule", zone:"b", d:{x:1056, y:589, s:21}, m:{x:535, y:1152, s:20, w:110}, texte:"Glamping pod"},
+  l_luxe:  {tag:"span", cls:"t-creme c",   zone:"b", d:{x:1295, y:538, s:20}, m:{x:696, y:1068, s:22}, texte:"Luxury\nHotel"}
+};
+const MOBILE = window.matchMedia("(max-width:900px) and (orientation:portrait)");   // même seuil que la mise en page téléphone
+const CHAMPS_TEXTE = [
+  {cle:"texte", label:"Texte (Entrée = nouvelle ligne)", type:"long", requis:true}
+];
 const CHAMPS = [
   {cle:"nom", label:"Nom du logement", type:"texte", requis:true},
   {cle:"etape", label:"Étape", type:"choix", requis:true, options:[{v:"belfast", l:"Belfast (11 → 15 avril)"}, {v:"dublin", l:"Dublin (15 avril)"}]},
@@ -101,14 +186,27 @@ function fusionnerListe(origine, data){
   return [...m.values()].sort((a, b) => (a.cree || 0) - (b.cree || 0));
 }
 
-let P = null, C = null;   // modules partage.js et cartes.js, une fois chargés
-let mode = "local";       // "local" = hors ligne | "partage" = base en ligne
-let editeur = false;      // code familial saisi ?
-let donnees = null;       // modifications venant de la base
+let P = null, C = null;
+let mode = "local";
+let editeur = false;
+let donnees = null;
+let textes = null;       // textes du fond, venant de la base (document « accueil »)
+let mep = false;         // code de mise en page saisi ? (déplacer les textes)
 let statutTemp = "";
 
 const cartes = () => fusionnerListe(ORIGINE, donnees);
 const peutModifier = () => mode === "partage" && editeur && !!C;
+const txt = id => {
+  const d = textes && textes[id];
+  return (d && typeof d === "object" && typeof d.texte === "string" && d.texte.trim()) ? d.texte : TEXTES[id].texte;
+};
+const cle = () => MOBILE.matches ? "m" : "d";
+// Position d'un texte (celle enregistrée pour cet appareil, sinon celle d'origine)
+const pos = id => {
+  const o = TEXTES[id][cle()], d = textes && textes[id] && textes[id]["p" + cle()];
+  return (d && typeof d === "object" && isFinite(d.x) && isFinite(d.y)) ? {x: d.x, y: d.y, s: o.s, w: o.w} : o;
+};
+const peutDeplacer = () => mode === "partage" && mep;
 
 function carte(c, edit){
   const st = STATUTS[c.statut] || STATUTS.etude;
@@ -133,6 +231,16 @@ function majStatut(){}
 function afficher(){
   const edit = peutModifier();
   const toutes = cartes();
+  const modifT = edit || peutDeplacer();
+  const html = {h:"", b:""};
+  Object.keys(TEXTES).forEach(id => {
+    const t = TEXTES[id], p = pos(id);
+    const bas = MOBILE.matches && t.zone === "b";
+    html[bas ? "b" : "h"] += '<' + t.tag + ' class="txt ' + t.cls + (edit ? ' modif' : '') + (peutDeplacer() ? ' deplace' : '') + '" style="--x:' + p.x + '; --y:' + p.y + '; --s:' + p.s + (bas ? '; --oy:1000' : '') + (p.w ? '; --w:' + p.w : '') + '"' +
+      (modifT ? ' data-id="' + id + '" title="' + (peutDeplacer() ? 'Déplacer ce texte' : 'Modifier ce texte') + '"' : '') + '>' + nl(txt(id)) + '</' + t.tag + '>';
+  });
+  document.getElementById("textes-h").innerHTML = html.h;
+  document.getElementById("textes-b").innerHTML = html.b;
   ETAPES.forEach(e => {
     const liste = toutes.filter(c => c.etape === e.id);
     document.getElementById("liste-" + e.id).innerHTML = liste.length
@@ -140,6 +248,7 @@ function afficher(){
       : '<div class="empty-state"><strong>Aucune proposition pour l\'instant</strong>' + (edit ? 'Clique sur « Ajouter un logement » ci-dessous.' : 'Les annonces arriveront ici au fur et à mesure.') + '</div>';
     document.getElementById("ajout-" + e.id).innerHTML = edit ? '<button type="button" class="btn" data-act="add" data-etape="' + e.id + '">+ Ajouter un logement à ' + e.nom + '</button>' : "";
   });
+  appliquerCadre();
   majStatut();
 }
 
@@ -154,6 +263,38 @@ async function ecrire(id, valeur){
   }
 }
 function supprimer(id){ return ecrire(id, null); }
+
+async function ecrireTexte(id, valeur){
+  const avant = textes ? textes[id] : undefined;
+  textes = Object.assign({}, textes || {}); textes[id] = valeur;
+  afficher();
+  try{ await P.fusionner("accueil", {[id]: valeur}); statutTemp = ""; majStatut(); }
+  catch(err){
+    if (avant === undefined) delete textes[id]; else textes[id] = avant;
+    statutTemp = "Enregistrement impossible : réessaie dans un instant."; afficher();
+  }
+}
+async function ecrirePos(id, p){
+  const k = "p" + cle();
+  const avant = textes && textes[id] ? textes[id][k] : undefined;
+  textes = Object.assign({}, textes || {});
+  textes[id] = Object.assign({}, textes[id] || {}, {[k]: p});
+  afficher();
+  try{ await P.fusionner("accueil", {[id]: {[k]: p}}); statutTemp = ""; majStatut(); }
+  catch(err){
+    textes[id] = Object.assign({}, textes[id]);
+    if (avant === undefined) delete textes[id][k]; else textes[id][k] = avant;
+    statutTemp = "Enregistrement impossible : réessaie dans un instant."; afficher();
+  }
+}
+function ouvrirTexte(id){
+  C.ouvrirFormulaire({
+    titre: "Modifier le texte",
+    champs: CHAMPS_TEXTE,
+    valeurs: {texte: txt(id)},
+    onValider: v => ecrireTexte(id, {texte: v.texte})
+  });
+}
 
 function ouvrir(c){
   const nouveau = !c.id;
@@ -175,17 +316,125 @@ document.addEventListener("click", e => {
   else if (b.dataset.act === "del" && window.confirm("Supprimer définitivement « " + (c.nom || "ce logement") + " » ?")) supprimer(c.id);
 });
 
+// Textes du fond : un appui = modifier (code familial) ; glisser = déplacer (code de mise en page)
+let glisse = null;
+const scene = document.getElementById("scene");
+const unite = () => MOBILE.matches ? scene.clientWidth * 0.0013021 : Math.min(scene.clientWidth * 0.0007267, scene.clientHeight * 0.0013021);   // px par unité de l'image
+// Fenêtre plus large que l'image : on fond les bords gauche et droit
+const regler = () => scene.classList.toggle("etroit", !MOBILE.matches && scene.clientWidth / scene.clientHeight > 1376 / 768 + 0.01);
+window.addEventListener("resize", regler); regler();
+// Cadre des hébergements : position et taille (x, y = centre en haut ; w, h), enregistrées pour cet appareil
+const cadre = document.getElementById("cadre-mep");
+const cadreSauve = () => {
+  const p = textes && textes.l_cadre && textes.l_cadre["p" + cle()];
+  return (p && [p.x, p.y, p.w, p.h].every(v => isFinite(v))) ? {x:p.x, y:p.y, w:p.w, h:p.h} : null;
+};
+const geoDefaut = () => MOBILE.matches
+  ? {x:384, y:300, w:768, h:Math.round(scene.clientHeight / unite() - 676)}
+  : {x:688, y:170, w:560, h:380};
+const geo = () => cadreSauve() || geoDefaut();
+function poserCadre(g){
+  [document.getElementById("defile"), cadre].forEach(el => {
+    el.classList.toggle("perso", !!g);
+    ["cx", "cy", "cw", "ch"].forEach((k, i) => g ? el.style.setProperty("--" + k, [g.x, g.y, g.w, g.h][i]) : el.style.removeProperty("--" + k));
+  });
+}
+function appliquerCadre(){ poserCadre(cadreSauve()); cadre.hidden = !peutDeplacer(); }
+let cg = null;
+cadre.addEventListener("pointerdown", e => {
+  const h = e.target.closest && e.target.closest(".p-move, .p-size");
+  if (!h || !peutDeplacer()) return;
+  e.preventDefault();
+  cg = {type: h.classList.contains("p-size") ? "size" : "move", sx:e.clientX, sy:e.clientY, g:geo(), n:null};
+  try{ h.setPointerCapture(e.pointerId); }catch(x){}
+});
+cadre.addEventListener("pointermove", e => {
+  if (!cg) return;
+  const k = 1 / unite(), dx = (e.clientX - cg.sx) * k, dy = (e.clientY - cg.sy) * k, g = cg.g;
+  let n;
+  if (cg.type === "move") n = {x:g.x + dx, y:g.y + dy, w:g.w, h:g.h};
+  else {
+    const w = Math.max(240, g.w + dx), h = Math.max(140, g.h + dy);
+    n = {x:(g.x - g.w / 2) + w / 2, y:g.y, w:w, h:h};   // coin haut-gauche fixe
+  }
+  Object.keys(n).forEach(c => n[c] = Math.round(n[c]));
+  cg.n = n; poserCadre(n);
+});
+cadre.addEventListener("pointerup", () => {
+  if (!cg) return;
+  const c = cg; cg = null;
+  if (c.n) ecrirePos("l_cadre", c.n);
+});
+cadre.addEventListener("pointercancel", () => { if (cg){ cg = null; afficher(); } });
+
+// Barre de défilement au bord droit : elle suit le cadre dans les deux sens
+const defile = document.getElementById("defile"), rail = document.getElementById("rail"), cale = document.getElementById("rail-cale");
+const coef = () => (cale.offsetHeight - rail.clientHeight) / Math.max(1, defile.scrollHeight - defile.clientHeight);
+function majRail(){
+  const actif = defile.scrollHeight > defile.clientHeight + 1;
+  rail.hidden = !actif;
+  if (!actif) return;
+  cale.style.height = (defile.scrollHeight * rail.clientHeight / defile.clientHeight) + "px";
+  const v = defile.scrollTop * coef();
+  if (Math.abs(rail.scrollTop - v) > 1) rail.scrollTop = v;
+}
+defile.addEventListener("scroll", () => {
+  const v = defile.scrollTop * coef();
+  if (Math.abs(rail.scrollTop - v) > 1) rail.scrollTop = v;
+});
+rail.addEventListener("scroll", () => {
+  const v = rail.scrollTop / coef();
+  if (Math.abs(defile.scrollTop - v) > 1) defile.scrollTop = v;
+});
+if (window.ResizeObserver){ const ro = new ResizeObserver(majRail); ro.observe(defile); ro.observe(defile.querySelector(".colonne")); }
+window.addEventListener("resize", majRail);
+// La molette fonctionne partout sur la page : elle fait défiler les cadres
+window.addEventListener("wheel", e => {
+  const d = document.getElementById("defile");
+  if (d.contains(e.target) || rail.contains(e.target) || e.ctrlKey) return;
+  d.scrollTop += e.deltaY;
+}, {passive:true});
+["textes-h", "textes-b"].forEach(idZone => {
+  const zone = document.getElementById(idZone);
+  zone.addEventListener("pointerdown", e => {
+    const el = e.target.closest && e.target.closest(".txt[data-id]");
+    if (!el || !(peutModifier() || peutDeplacer())) return;
+    const id = el.dataset.id, p = pos(id);
+    glisse = {id, el, sx:e.clientX, sy:e.clientY, x0:p.x, y0:p.y, bouge:false};
+    try{ el.setPointerCapture(e.pointerId); }catch(x){}
+  });
+  zone.addEventListener("pointermove", e => {
+    if (!glisse || !peutDeplacer()) return;
+    const dx = e.clientX - glisse.sx, dy = e.clientY - glisse.sy;
+    if (!glisse.bouge && Math.hypot(dx, dy) < 5) return;
+    glisse.bouge = true;
+    const k = 1 / unite();
+    glisse.nx = Math.round(glisse.x0 + dx * k); glisse.ny = Math.round(glisse.y0 + dy * k);
+    glisse.el.style.setProperty("--x", glisse.nx); glisse.el.style.setProperty("--y", glisse.ny);
+  });
+  zone.addEventListener("pointerup", () => {
+    if (!glisse) return;
+    const g = glisse; glisse = null;
+    if (g.bouge) ecrirePos(g.id, {x:g.nx, y:g.ny});
+    else if (peutModifier()) ouvrirTexte(g.id);
+  });
+  zone.addEventListener("pointercancel", () => { if (glisse){ glisse = null; afficher(); } });
+});
+MOBILE.addEventListener("change", () => { regler(); afficher(); });
+
 afficher();
 
-// Connexion à la base en ligne
+// Connexion à la base en ligne (si elle n'est pas joignable, la page affiche les cartes d'origine)
 (async function demarrer(){
   try{
-    P = await import("./partage.js?v=33");
+    P = await import("./partage.js?v=35");
     if (!(await P.connecter())) throw new Error("connexion impossible");
-    try{ C = await import("./cartes.js?v=10"); }catch(e){ C = null; }
+    try{ C = await import("./cartes.js?v=35"); }catch(e){ C = null; }
     editeur = P.estEditeur();
-    P.installerBarre(ed => { editeur = ed; afficher(); });
+    mep = P.estMiseEnPage();
+    P.installerBarre(ed => { editeur = ed; afficher(); }, m => { mep = m; afficher(); });
     mode = "partage";
+        P.ecouter("accueil", data => { textes = data; afficher(); }, () => { textes = null; afficher(); });
     P.ecouter("logements", (data, deCache) => {
       donnees = data; afficher();
     }, err => {
