@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <title>Suivi des tâches — Irlande du Nord</title>
-<link rel="stylesheet" href="css/style.css?v=39">
+<link rel="stylesheet" href="css/style.css?v=40">
 <style>.task-row input:disabled{cursor:not-allowed; opacity:0.55;}</style>
 </head>
 <body>
@@ -81,9 +81,15 @@ function statut(msg){}
 function render(){
   const verrou = (mode === "partage" && !editeur);
   const list = document.getElementById("task-list");
+  // positions avant, pour faire glisser les lignes vers leur nouvelle place
+  const avant = {};
+  list.querySelectorAll(".task-row").forEach(r => { avant[r.dataset.id] = r.getBoundingClientRect().top; });
   list.innerHTML = "";
-  TASKS.forEach(t => {
+  // tâches à faire d'abord (ordre d'origine), tâches cochées en bas (ordre d'origine)
+  const ordre = TASKS.filter(t => !done[t.id]).concat(TASKS.filter(t => done[t.id]));
+  ordre.forEach(t => {
     const row = document.createElement("div");
+    row.dataset.id = t.id;
     row.className = "task-row" + (done[t.id] ? " done" : "");
     row.innerHTML = `
       <input type="checkbox" id="chk-${t.id}" ${done[t.id] ? "checked" : ""} ${verrou ? "disabled" : ""}>
@@ -104,6 +110,13 @@ function render(){
     });
     list.appendChild(row);
   });
+
+  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+    list.querySelectorAll(".task-row").forEach(r => {
+      const dy = avant[r.dataset.id] - r.getBoundingClientRect().top;
+      if (avant[r.dataset.id] !== undefined && Math.abs(dy) > 1 && r.animate) r.animate([{transform:"translateY(" + dy + "px)"}, {transform:"none"}], {duration:400, easing:"ease"});
+    });
+  }
 
   const total = TASKS.length;
   const doneCount = TASKS.filter(t => done[t.id]).length;
