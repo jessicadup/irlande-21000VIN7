@@ -144,8 +144,6 @@ tfoot td{font-weight:600; color:var(--amber); border-top:2px solid var(--sea); b
 footer{max-width:1100px; margin:0 auto; padding:24px; color:var(--stone); font-size:0.8rem; text-align:center;}
 
 @media (max-width:640px){
-  .nav-wrap{flex-direction:column; align-items:flex-start; gap:10px;}
-  nav.main-nav{width:100%; overflow-x:auto;}
   main{padding:32px 16px 72px;}
   .page-title{font-size:1.6rem;}
 }
@@ -157,3 +155,19 @@ body.feuille .card, body.logements .card, body.visites .card, body.administratif
 }
 /* Logements : les cartes à l'intérieur des cadres Belfast / Dublin restent plus légères pour ne pas empiler les voiles */
 body.logements .etape .card{background:rgba(20,24,28,0.22);}
+
+/* --- Menu : barre de liens sur ordinateur, bouton « Menu » (trois traits) sur téléphone --- */
+.menu-check{position:absolute; opacity:0; width:0; height:0; pointer-events:none;}
+.menu-btn{display:none;}
+@media (max-width:900px){
+  .nav-wrap{position:relative; flex-direction:row; align-items:center; padding:12px 16px;}
+  .menu-btn{display:inline-flex; align-items:center; gap:8px; cursor:pointer; user-select:none; -webkit-user-select:none;
+    color:var(--fog); font-size:0.95rem; padding:8px 12px; border:1px solid rgba(139,154,150,0.4); border-radius:var(--radius); background:rgba(20,24,28,0.6);}
+  .menu-btn::before{content:"\2630"; font-size:1.1rem; line-height:1;}
+  .menu-check:checked ~ .menu-btn{border-color:var(--amber); color:var(--amber);}
+  .menu-check:focus-visible ~ .menu-btn{outline:2px solid var(--amber); outline-offset:2px;}
+  nav.main-nav{display:none; position:absolute; top:100%; right:16px; flex-direction:column; gap:2px; min-width:200px; padding:8px;
+    background:rgba(20,24,28,0.97); border:1px solid rgba(139,154,150,0.3); border-radius:var(--radius); box-shadow:0 6px 20px rgba(0,0,0,0.5);}
+  .menu-check:checked ~ nav.main-nav{display:flex;}
+  nav.main-nav a{padding:10px 12px;}
+}
