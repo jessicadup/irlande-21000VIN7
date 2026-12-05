@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <title>Feuille de route — Irlande du Nord</title>
-<link rel="stylesheet" href="css/style.css?v=28">
+<link rel="stylesheet" href="css/style.css?v=37">
 <style>
   .small{color:var(--stone); font-size:0.82rem;}
   .tag.st-areserver{color:var(--amber); border-color:var(--amber);}
@@ -16,9 +16,65 @@
   .actions{margin-top:14px; display:flex; gap:8px; flex-wrap:wrap;}
   .ajout{margin-top:14px;}
   .ajout-infos{margin:0 0 32px;}
+
+  body.feuille{background:#0C0C0C;}
+  /* Menu : mêmes liens, posés sur l'image, alignés à droite */
+  body.feuille header.site-header{position:fixed; top:0; left:0; right:0; background:transparent; backdrop-filter:none; border-bottom:0;}
+  body.feuille .brand{display:none;}
+  body.feuille .nav-wrap{justify-content:flex-end;}
+
+  /* Page figée : le fond, le menu et le titre ne bougent pas, seul le cadre du centre défile.
+     --u = 1 unité de l'image (1376 px de large sur ordinateur, 768 px sur téléphone) */
+  html, body.feuille{height:100%; overflow:hidden;}
+  .scene{position:fixed; inset:0; container-type:size; overflow:hidden;}
+  .toile, .toile-bas, .defile, .cadre-mep{--u:min(0.07267cqw, 0.13021cqh); --ox:calc(50cqw - 688 * var(--u));}
+  .toile-bas{display:none;}
+  .toile{position:absolute; z-index:1; top:0; left:50%; transform:translateX(-50%); width:calc(1376 * var(--u)); height:calc(768 * var(--u));
+    background:url("fond-feuille.jpg?v=37") 0 0 / 100% 100% no-repeat;
+    -webkit-mask-image:linear-gradient(to bottom, #000 96%, transparent); mask-image:linear-gradient(to bottom, #000 96%, transparent);}
+  .scene.etroit .toile{-webkit-mask-image:linear-gradient(to right, transparent, #000 5%, #000 95%, transparent), linear-gradient(to bottom, #000 96%, transparent);
+    -webkit-mask-composite:source-in; mask-image:linear-gradient(to right, transparent, #000 5%, #000 95%, transparent), linear-gradient(to bottom, #000 96%, transparent); mask-composite:intersect;}
+  .defile, .cadre-mep{position:absolute; z-index:2; top:calc(230 * var(--u)); height:calc(350 * var(--u)); left:50%; transform:translateX(-50%); width:calc(820 * var(--u)); min-width:min(300px, 94vw); min-height:160px;}
+  .defile.perso, .cadre-mep.perso{left:calc(var(--ox) + (var(--cx) - var(--cw) / 2) * var(--u)); top:calc(var(--cy) * var(--u)); width:calc(var(--cw) * var(--u)); height:calc(var(--ch) * var(--u));
+    right:auto; bottom:auto; transform:none; min-width:0;}
+  .defile{
+    overflow-y:auto; overscroll-behavior:contain; scrollbar-width:none;
+    -webkit-mask-image:linear-gradient(to bottom, transparent, #000 22px, #000 calc(100% - 22px), transparent); mask-image:linear-gradient(to bottom, transparent, #000 22px, #000 calc(100% - 22px), transparent);}
+  .defile::-webkit-scrollbar{display:none;}
+  .rail{position:fixed; top:0; right:0; bottom:0; width:14px; overflow-y:scroll; z-index:40; scrollbar-width:thin; scrollbar-color:var(--stone) transparent;}
+  .rail[hidden]{display:none;}
+  #rail-cale{width:1px;}
+  .defile .columns-divider{margin-top:24px;}
+  .cadre-mep{z-index:45; pointer-events:none; outline:1px dashed var(--amber);}
+  .cadre-mep[hidden]{display:none;}
+  .p-move{position:absolute; left:0; top:-30px; height:28px; padding:0 12px; display:flex; align-items:center; background:var(--amber); color:var(--basalt);
+    font-family:'JetBrains Mono',monospace; font-size:0.72rem; cursor:move; pointer-events:auto; touch-action:none; user-select:none; -webkit-user-select:none;}
+  .p-size{position:absolute; right:-1px; bottom:-1px; width:30px; height:30px; background:var(--amber); cursor:nwse-resize; pointer-events:auto; touch-action:none;
+    clip-path:polygon(100% 0, 100% 100%, 0 100%);}
+
+  .txt{position:absolute; z-index:2; margin:0; white-space:nowrap; line-height:1.15;
+    left:calc(var(--x) * var(--u)); top:calc(var(--y) * var(--u)); font-size:calc(var(--s) * var(--u));}
+  .txt.g{transform:translate(0,-50%);}
+  .t-titre{font-family:serif; font-variant:small-caps; font-weight:600; color:#EBD6B8; letter-spacing:-0.01em; line-height:1.1; text-shadow:0 2px 8px rgba(0,0,0,0.45);}
+  .modif{cursor:pointer; outline:1px dashed var(--amber); outline-offset:3px;}
+  .modif:hover{background:rgba(224,164,88,0.18);}
+  .deplace{cursor:move; touch-action:none; user-select:none; -webkit-user-select:none; outline:1px dashed var(--sea); outline-offset:3px;}
+  .deplace.modif{outline-color:var(--amber);}
+
+  @media (max-width:900px) and (orientation:portrait){
+    .toile, .toile-bas, .defile, .cadre-mep{--u:0.13021cqw; --ox:0px;}
+    .toile{left:0; transform:none; width:100%; height:calc(330 * var(--u)); background-image:url("fond-feuille-m-haut.webp?v=37");
+      -webkit-mask-image:linear-gradient(to bottom, #000 85%, transparent); mask-image:linear-gradient(to bottom, #000 85%, transparent);}
+    .scene.etroit .toile{-webkit-mask-image:linear-gradient(to bottom, #000 85%, transparent); mask-image:linear-gradient(to bottom, #000 85%, transparent);}
+    .toile-bas{display:block; position:absolute; z-index:1; left:0; right:0; bottom:0; height:calc(380 * var(--u));
+      background:url("fond-feuille-m-bas.webp?v=37") center bottom / 100% 100% no-repeat;
+      -webkit-mask-image:linear-gradient(to top, #000 85%, transparent); mask-image:linear-gradient(to top, #000 85%, transparent);}
+    .defile, .cadre-mep{top:calc(330 * var(--u)); height:auto; bottom:calc(380 * var(--u)); left:0; right:0; transform:none; width:auto; min-width:0;}
+    .defile{padding:0 16px;}
+  }
 </style>
 </head>
-<body>
+<body class="feuille">
 
 <header class="site-header">
   <div class="nav-wrap">
@@ -36,22 +92,26 @@
     </nav>
   </div>
 </header>
-<div class="columns-divider"></div>
+<div class="scene" id="scene">
+  <div class="toile" id="toile"><div id="textes-h"></div></div>
+  <div class="toile-bas" id="toile-bas"></div>
 
-<main>
-  <span class="page-kicker">Jour par jour</span>
-  <h1 class="page-title" style="margin-bottom:32px;">Feuille de route</h1>
+  <div class="cadre-mep" id="cadre-mep" hidden><div class="p-move">↔ Cadre</div><div class="p-size"></div></div>
 
-  <div id="infos"></div>
-  <div class="ajout ajout-infos" id="ajout-infos"></div>
+  <div class="rail" id="rail" hidden><div id="rail-cale"></div></div>
 
-  <div id="jours"></div>
-</main>
+  <div class="defile" id="defile">
+    <div class="colonne">
+      <div id="infos"></div>
+      <div class="ajout ajout-infos" id="ajout-infos"></div>
 
+      <div id="jours"></div>
+    </div>
 
-<div class="columns-divider"></div>
-<footer>Site privé — lien non référencé, à ne partager qu'en famille</footer>
-
+    <div class="columns-divider"></div>
+    <footer>Site privé — lien non référencé, à ne partager qu'en famille</footer>
+  </div>
+</div>
 
 <script>
 const JOURS = [{"id": "j11", "titre": "Dimanche 11 avril"}, {"id": "j12", "titre": "Lundi 12 avril"}, {"id": "j13", "titre": "Mardi 13 avril"}, {"id": "j14", "titre": "Mercredi 14 avril"}, {"id": "j15", "titre": "Jeudi 15 avril"}, {"id": "j16", "titre": "Vendredi 16 avril"}];
@@ -155,6 +215,8 @@ let mode = "local";       // "local" = cartes d'origine | "partage" = base en li
 let editeur = false;      // code familial saisi ?
 let donnees = null;       // modifications venant de la base
 let statutTemp = "";
+let textes = null;        // textes du fond, venant de la base (document « accueil »)
+let mep = false;          // code de mise en page saisi ? (déplacer le titre et le cadre)
 
 const cartes = () => fusionnerListe(ORIGINE, donnees);
 const peutModifier = () => mode === "partage" && editeur && !!C;
@@ -186,7 +248,7 @@ function carteEtape(c, edit){
 
 function majStatut(){}
 
-function afficher(){
+function afficherCartes(){
   const edit = peutModifier();
   const toutes = cartes();
   document.getElementById("infos").innerHTML = toutes.filter(c => c.jour === "info").map(c => carteInfo(c, edit)).join("");
@@ -235,17 +297,183 @@ document.addEventListener("click", e => {
   else if (b.dataset.act === "del" && window.confirm("Supprimer définitivement « " + (c.titre || "cette carte") + " » ?")) supprimer(c.id);
 });
 
+// Texte posé sur l'image de fond (modifiable sur le site ; enregistré dans le document « accueil », identifiant f_…)
+const TEXTES = {
+  f_titre: {tag:"h1", cls:"t-titre g", d:{x:82, y:150, s:48}, m:{x:50, y:270, s:46}, texte:"Feuille de route"}
+};
+const MOBILE = window.matchMedia("(max-width:900px) and (orientation:portrait)");
+const CHAMPS_TEXTE = [
+  {cle:"texte", label:"Texte (Entrée = nouvelle ligne)", type:"long", requis:true}
+];
+const nl = s => esc(s).replace(/\n/g, "<br>");
+const txt = id => {
+  const d = textes && textes[id];
+  return (d && typeof d === "object" && typeof d.texte === "string" && d.texte.trim()) ? d.texte : TEXTES[id].texte;
+};
+const cle = () => MOBILE.matches ? "m" : "d";
+const pos = id => {
+  const o = TEXTES[id][cle()], d = textes && textes[id] && textes[id]["p" + cle()];
+  return (d && typeof d === "object" && isFinite(d.x) && isFinite(d.y)) ? {x: d.x, y: d.y, s: o.s} : o;
+};
+const peutDeplacer = () => mode === "partage" && mep;
+
+function afficher(){
+  afficherCartes();
+  const edit = peutModifier(), modifT = edit || peutDeplacer();
+  document.getElementById("textes-h").innerHTML = Object.keys(TEXTES).map(id => {
+    const t = TEXTES[id], p = pos(id);
+    return '<' + t.tag + ' class="txt ' + t.cls + (edit ? ' modif' : '') + (peutDeplacer() ? ' deplace' : '') + '" style="--x:' + p.x + '; --y:' + p.y + '; --s:' + p.s + '"' +
+      (modifT ? ' data-id="' + id + '" title="' + (peutDeplacer() ? 'Déplacer ce texte' : 'Modifier ce texte') + '"' : '') + '>' + nl(txt(id)) + '</' + t.tag + '>';
+  }).join("");
+  appliquerCadre();
+}
+
+async function ecrireTexte(id, valeur){
+  const avant = textes ? textes[id] : undefined;
+  textes = Object.assign({}, textes || {}); textes[id] = valeur;
+  afficher();
+  try{ await P.fusionner("accueil", {[id]: valeur}); statutTemp = ""; }
+  catch(err){
+    if (avant === undefined) delete textes[id]; else textes[id] = avant;
+    statutTemp = "Enregistrement impossible : réessaie dans un instant."; afficher();
+  }
+}
+async function ecrirePos(id, p){
+  const k = "p" + cle();
+  const avant = textes && textes[id] ? textes[id][k] : undefined;
+  textes = Object.assign({}, textes || {});
+  textes[id] = Object.assign({}, textes[id] || {}, {[k]: p});
+  afficher();
+  try{ await P.fusionner("accueil", {[id]: {[k]: p}}); statutTemp = ""; }
+  catch(err){
+    textes[id] = Object.assign({}, textes[id]);
+    if (avant === undefined) delete textes[id][k]; else textes[id][k] = avant;
+    statutTemp = "Enregistrement impossible : réessaie dans un instant."; afficher();
+  }
+}
+function ouvrirTexte(id){
+  C.ouvrirFormulaire({
+    titre: "Modifier le texte",
+    champs: CHAMPS_TEXTE,
+    valeurs: {texte: txt(id)},
+    onValider: v => ecrireTexte(id, {texte: v.texte})
+  });
+}
+
+// Titre : un appui = modifier (code familial) ; glisser = déplacer (code de mise en page)
+let glisse = null;
+const scene = document.getElementById("scene");
+const unite = () => MOBILE.matches ? scene.clientWidth * 0.0013021 : Math.min(scene.clientWidth * 0.0007267, scene.clientHeight * 0.0013021);
+const regler = () => scene.classList.toggle("etroit", !MOBILE.matches && scene.clientWidth / scene.clientHeight > 1376 / 768 + 0.01);
+window.addEventListener("resize", regler); regler();
+// Cadre des jours : position et taille (x = centre, y = haut ; w, h), enregistrées pour cet appareil
+const cadre = document.getElementById("cadre-mep");
+const cadreSauve = () => {
+  const p = textes && textes.f_cadre && textes.f_cadre["p" + cle()];
+  return (p && [p.x, p.y, p.w, p.h].every(v => isFinite(v))) ? {x:p.x, y:p.y, w:p.w, h:p.h} : null;
+};
+const geoDefaut = () => MOBILE.matches
+  ? {x:384, y:330, w:768, h:Math.round(scene.clientHeight / unite() - 710)}
+  : {x:688, y:230, w:820, h:350};
+const geo = () => cadreSauve() || geoDefaut();
+function poserCadre(g){
+  [document.getElementById("defile"), cadre].forEach(el => {
+    el.classList.toggle("perso", !!g);
+    ["cx", "cy", "cw", "ch"].forEach((k, i) => g ? el.style.setProperty("--" + k, [g.x, g.y, g.w, g.h][i]) : el.style.removeProperty("--" + k));
+  });
+}
+function appliquerCadre(){ poserCadre(cadreSauve()); cadre.hidden = !peutDeplacer(); }
+let cg = null;
+cadre.addEventListener("pointerdown", e => {
+  const h = e.target.closest && e.target.closest(".p-move, .p-size");
+  if (!h || !peutDeplacer()) return;
+  e.preventDefault();
+  cg = {type: h.classList.contains("p-size") ? "size" : "move", sx:e.clientX, sy:e.clientY, g:geo(), n:null};
+  try{ h.setPointerCapture(e.pointerId); }catch(x){}
+});
+cadre.addEventListener("pointermove", e => {
+  if (!cg) return;
+  const k = 1 / unite(), dx = (e.clientX - cg.sx) * k, dy = (e.clientY - cg.sy) * k, g = cg.g;
+  let n;
+  if (cg.type === "move") n = {x:g.x + dx, y:g.y + dy, w:g.w, h:g.h};
+  else {
+    const w = Math.max(240, g.w + dx), h = Math.max(140, g.h + dy);
+    n = {x:(g.x - g.w / 2) + w / 2, y:g.y, w:w, h:h};
+  }
+  Object.keys(n).forEach(c => n[c] = Math.round(n[c]));
+  cg.n = n; poserCadre(n);
+});
+cadre.addEventListener("pointerup", () => {
+  if (!cg) return;
+  const c = cg; cg = null;
+  if (c.n) ecrirePos("f_cadre", c.n);
+});
+cadre.addEventListener("pointercancel", () => { if (cg){ cg = null; afficher(); } });
+
+// Barre de défilement au bord droit : elle suit le cadre dans les deux sens
+const defile = document.getElementById("defile"), rail = document.getElementById("rail"), cale = document.getElementById("rail-cale");
+const coef = () => (cale.offsetHeight - rail.clientHeight) / Math.max(1, defile.scrollHeight - defile.clientHeight);
+function majRail(){
+  const actif = defile.scrollHeight > defile.clientHeight + 1;
+  rail.hidden = !actif;
+  if (!actif) return;
+  cale.style.height = (defile.scrollHeight * rail.clientHeight / defile.clientHeight) + "px";
+  const v = defile.scrollTop * coef();
+  if (Math.abs(rail.scrollTop - v) > 1) rail.scrollTop = v;
+}
+defile.addEventListener("scroll", () => {
+  const v = defile.scrollTop * coef();
+  if (Math.abs(rail.scrollTop - v) > 1) rail.scrollTop = v;
+});
+rail.addEventListener("scroll", () => {
+  const v = rail.scrollTop / coef();
+  if (Math.abs(defile.scrollTop - v) > 1) defile.scrollTop = v;
+});
+if (window.ResizeObserver){ const ro = new ResizeObserver(majRail); ro.observe(defile); ro.observe(defile.querySelector(".colonne")); }
+window.addEventListener("resize", majRail);
+window.addEventListener("wheel", e => {
+  if (defile.contains(e.target) || rail.contains(e.target) || e.ctrlKey) return;
+  defile.scrollTop += e.deltaY;
+}, {passive:true});
+const zone = document.getElementById("textes-h");
+zone.addEventListener("pointerdown", e => {
+  const el = e.target.closest && e.target.closest(".txt[data-id]");
+  if (!el || !(peutModifier() || peutDeplacer())) return;
+  const id = el.dataset.id, p = pos(id);
+  glisse = {id, el, sx:e.clientX, sy:e.clientY, x0:p.x, y0:p.y, bouge:false};
+  try{ el.setPointerCapture(e.pointerId); }catch(x){}
+});
+zone.addEventListener("pointermove", e => {
+  if (!glisse || !peutDeplacer()) return;
+  const dx = e.clientX - glisse.sx, dy = e.clientY - glisse.sy;
+  if (!glisse.bouge && Math.hypot(dx, dy) < 5) return;
+  glisse.bouge = true;
+  const k = 1 / unite();
+  glisse.nx = Math.round(glisse.x0 + dx * k); glisse.ny = Math.round(glisse.y0 + dy * k);
+  glisse.el.style.setProperty("--x", glisse.nx); glisse.el.style.setProperty("--y", glisse.ny);
+});
+zone.addEventListener("pointerup", () => {
+  if (!glisse) return;
+  const g = glisse; glisse = null;
+  if (g.bouge) ecrirePos(g.id, {x:g.nx, y:g.ny});
+  else if (peutModifier()) ouvrirTexte(g.id);
+});
+zone.addEventListener("pointercancel", () => { if (glisse){ glisse = null; afficher(); } });
+MOBILE.addEventListener("change", () => { regler(); afficher(); });
+
 afficher();
 
 // Connexion à la base en ligne (si elle n'est pas joignable, la page affiche les cartes d'origine)
 (async function demarrer(){
   try{
-    P = await import("./partage.js?v=33");
+    P = await import("./partage.js?v=35");
     if (!(await P.connecter())) throw new Error("connexion impossible");
-    try{ C = await import("./cartes.js?v=18"); }catch(e){ C = null; }
+    try{ C = await import("./cartes.js?v=35"); }catch(e){ C = null; }
     editeur = P.estEditeur();
-    P.installerBarre(ed => { editeur = ed; afficher(); });
+    mep = P.estMiseEnPage();
+    P.installerBarre(ed => { editeur = ed; afficher(); }, m => { mep = m; afficher(); });
     mode = "partage";
+    P.ecouter("accueil", data => { textes = data; afficher(); }, () => { textes = null; afficher(); });
     P.ecouter("feuille", (data, deCache) => {
       donnees = data; afficher();
     }, err => {
