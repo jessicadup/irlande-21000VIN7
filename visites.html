@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <title>Visites — Irlande du Nord</title>
-<link rel="stylesheet" href="css/style.css?v=40">
+<link rel="stylesheet" href="css/style.css?v=43">
 <style>
   body.visites{background:#0C0C0C;}
   /* Menu : mêmes liens, posés sur l'image, alignés à droite */
@@ -172,6 +172,8 @@ const CHAMPS = [
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 const nl = s => esc(s).replace(/\n/g, "<br>");
 const lienSur = u => /^https?:\/\//i.test(String(u || "").trim()) ? String(u).trim() : "";
+const itineraire = lieu => String(lieu || "").trim()
+  ? '<a href="https://www.google.com/maps/dir/?api=1&amp;destination=' + encodeURIComponent(String(lieu).trim()) + '" target="_blank" rel="noopener">Itinéraire →</a>' : "";
 const fmt = n => new Intl.NumberFormat("fr-FR", {style:"currency", currency:"EUR", minimumFractionDigits:0, maximumFractionDigits:2}).format(n);
 
 // Cartes d'origine + modifications de la base (null = carte supprimée)
@@ -225,6 +227,7 @@ function carte(c, edit){
     (res ? '<span class="tag ' + res.cls + '">' + res.label + '</span>' : '') +
     tarifs +
     (lien ? '<p style="margin-top:12px;"><a href="' + esc(lien) + '" target="_blank" rel="noopener">Plus d\'infos →</a></p>' : '') +
+    (itineraire(c.lieu) ? '<p style="margin-top:' + (lien ? '6' : '12') + 'px;">' + itineraire(c.lieu) + '</p>' : '') +
     (edit ? '<div class="actions"><button type="button" class="btn" data-act="edit" data-id="' + esc(c.id) + '">Modifier</button><button type="button" class="btn discret" data-act="del" data-id="' + esc(c.id) + '">Supprimer</button></div>' : '') +
   '</div>';
 }

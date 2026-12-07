@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <title>Logements — Irlande du Nord</title>
-<link rel="stylesheet" href="css/style.css?v=40">
+<link rel="stylesheet" href="css/style.css?v=43">
 <style>
   body.logements{background:#0C0C0C;}
   /* Menu : mêmes liens, posés sur l'image, alignés à droite */
@@ -175,6 +175,8 @@ const CHAMPS = [
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 const nl = s => esc(s).replace(/\n/g, "<br>");
 const lienSur = u => /^https?:\/\//i.test(String(u || "").trim()) ? String(u).trim() : "";
+const itineraire = lieu => String(lieu || "").trim()
+  ? '<a href="https://www.google.com/maps/dir/?api=1&amp;destination=' + encodeURIComponent(String(lieu).trim()) + '" target="_blank" rel="noopener">Itinéraire →</a>' : "";
 const fmt = n => new Intl.NumberFormat("fr-FR", {style:"currency", currency:"EUR", minimumFractionDigits:0, maximumFractionDigits:2}).format(n);
 
 // Cartes d'origine + modifications de la base (null = carte supprimée)
@@ -224,7 +226,8 @@ function carte(c, edit){
     '<span class="tag ' + st.cls + '">' + st.label + '</span>' +
     '<div style="margin-top:12px; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">' +
       (aTarif ? '<span class="price">' + fmt(c.tarif) + ' <span class="small">au total</span></span>' : '<span class="small">Tarif à renseigner</span>') +
-      (lien ? '<a href="' + esc(lien) + '" target="_blank" rel="noopener">Voir l\'annonce →</a>' : '') +
+      (lien || itineraire(c.lieu) ? '<span style="display:flex; gap:14px; flex-wrap:wrap;">' +
+        (lien ? '<a href="' + esc(lien) + '" target="_blank" rel="noopener">Voir l\'annonce →</a>' : '') + itineraire(c.lieu) + '</span>' : '') +
     '</div>' +
     (edit ? '<div class="actions"><button type="button" class="btn" data-act="edit" data-id="' + esc(c.id) + '">Modifier</button><button type="button" class="btn discret" data-act="del" data-id="' + esc(c.id) + '">Supprimer</button></div>' : '') +
   '</div>';
