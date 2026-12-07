@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <title>Budget — Irlande du Nord</title>
-<link rel="stylesheet" href="css/style.css?v=40">
+<link rel="stylesheet" href="css/style.css?v=41">
 <style>
   .table-wrap{overflow-x:auto;}
   .table-wrap table{min-width:780px;}
@@ -22,6 +22,27 @@
   .in-montant{width:84px;}
   .in-statut, .in-mode{max-width:150px;}
   .edit-line{display:block; margin-top:6px;}
+
+  /* Téléphone : chaque poste devient une petite carte (sur ordinateur, le tableau reste tel quel) */
+  @media (max-width:760px){
+    .table-wrap table{min-width:0;}
+    table, tbody, tfoot, tr, td{display:block;}
+    thead{display:none;}
+    td, tfoot td{border:0; padding:3px 0;}
+    tr.cat td{padding:8px 12px; margin:20px 0 10px;}
+    tr.ligne{display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:12px; align-items:start; margin-bottom:12px; padding:12px 14px;
+      background:var(--slate); border:1px solid rgba(139,154,150,0.15); border-radius:var(--radius);}
+    tr.ligne td:nth-child(1){grid-column:1; grid-row:1;}
+    tr.ligne td:nth-child(2){grid-column:2; grid-row:1; text-align:right;}
+    tr.ligne td:nth-child(n+3){grid-column:1 / -1;}
+    td[data-label]{display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:0 12px;}
+    td[data-label]::before{content:attr(data-label); font-family:'Work Sans',sans-serif; font-size:0.88rem; color:var(--stone); text-align:left;}
+    td[data-label] .edit-line{flex-basis:100%; text-align:right;}
+    tr.ligne td:last-child{margin-top:6px; padding-top:8px; border-top:1px solid rgba(139,154,150,0.3); color:var(--amber); font-weight:600;}
+    tr.ligne td.grey:last-child{color:var(--stone);}
+    tr.ligne td:last-child::before{color:inherit;}
+    tfoot tr{display:block; margin-top:8px; padding:12px 14px; border-top:2px solid var(--sea);}
+  }
 </style>
 </head>
 <body>
@@ -254,7 +275,7 @@ function afficher(){
   const a = document.activeElement;
   const memo = (a && a.dataset && a.dataset.id && a.matches(SEL_SAISIE)) ? {id:a.dataset.id, i:a.dataset.i, cls:[...a.classList].find(c => c.startsWith("in-"))} : null;
 
-  const cell = (v, q, grey) => (v === null || q === 0) ? '<td class="num grey">—</td>' : '<td class="num' + (grey ? ' grey' : '') + '">' + (grey ? '(' + fmt(v) + ')' : fmt(v)) + '</td>';
+  const cell = (v, q, grey) => '<td class="num' + ((v === null || q === 0 || grey) ? ' grey' : '') + '" data-label="Total">' + ((v === null || q === 0) ? '—' : (grey ? '(' + fmt(v) + ')' : fmt(v))) + '</td>';
   let html = "", cat = "";
   LIGNES.forEach(l => {
     if (l.cat !== cat){ cat = l.cat; html += '<tr class="cat"><td colspan="6">' + cat + '</td></tr>'; }
@@ -266,24 +287,26 @@ function afficher(){
     const mont = (l.mode === "montants");
     const menuMode = (edit && !l.auto) ? '<label class="small edit-line">Répartition <select class="in-mode" data-id="' + l.id + '" aria-label="Répartition : ' + nomL + '"><option value="parts"' + (mont ? '' : ' selected') + '>Parts</option><option value="montants"' + (mont ? ' selected' : '') + '>Montants</option></select></label>' : '';
     const cellFam = i => {
-      if (edit && mont) return '<td class="num"><input class="in-montant" data-id="' + l.id + '" data-i="' + i + '" inputmode="decimal" autocomplete="off" value="' + montantTexte(l.montants[i]) + '" aria-label="Montant ' + esc(nomFamille(i)) + ' : ' + nomL + '"> €</td>';
+      if (edit && mont) return '<td class="num" data-label="' + esc(nomFamille(i)) + '"><span class="v"><input class="in-montant" data-id="' + l.id + '" data-i="' + i + '" inputmode="decimal" autocomplete="off" value="' + montantTexte(l.montants[i]) + '" aria-label="Montant ' + esc(nomFamille(i)) + ' : ' + nomL + '"> €</span></td>';
       const vide = (l.e[i] === null) || (mont ? l.montants[i] === null : l.parts[i] === 0);
       const val = vide ? '—' : (grey ? '(' + fmt(l.e[i]) + ')' : fmt(l.e[i]));
       const champPart = (edit && !mont) ? '<label class="small edit-line">parts <input class="in-part" data-id="' + l.id + '" data-i="' + i + '" inputmode="decimal" autocomplete="off" value="' + montantTexte(l.parts[i]) + '" aria-label="Parts ' + esc(nomFamille(i)) + ' : ' + nomL + '"></label>' : '';
-      return '<td class="num' + ((vide || grey) ? ' grey' : '') + '">' + val + champPart + '</td>';
+      return '<td class="num' + ((vide || grey) ? ' grey' : '') + '" data-label="' + esc(nomFamille(i)) + '"><span class="v">' + val + '</span>' + champPart + '</td>';
     };
     const champPrix = (edit && !l.auto && !mont) ? '<label class="small edit-line">Tarif (' + l.unite + ') <input class="in-prix" data-id="' + l.id + '" inputmode="decimal" autocomplete="off" value="' + montantTexte(l.prix) + '" aria-label="Tarif : ' + nomL + '"> ' + (l.devise === "GBP" ? "£" : "€") + '</label>' : '';
     const celluleStatut = (edit && !l.auto)
       ? '<td><select class="in-statut" data-id="' + l.id + '" aria-label="Statut : ' + nomL + '">' + Object.keys(STATUTS).map(k => '<option value="' + k + '"' + (k === l.statut ? ' selected' : '') + '>' + STATUTS[k].label + '</option>').join("") + '</select></td>'
       : '<td><span class="tag ' + st.cls + '">' + st.label + '</span></td>';
-    html += '<tr><td><strong>' + nomL + '</strong>' + (calc ? '<br><span class="small">' + calc + '</span>' : '') +
+    html += '<tr class="ligne"><td><strong>' + nomL + '</strong>' + (calc ? '<br><span class="small">' + calc + '</span>' : '') +
             (l.auto ? '<br><span class="small" style="color:var(--sea);">Alimenté par la page Logements : ' + esc(l.auto.join(" + ")) + '.</span>' : '') +
             (l.lien ? '<br><span class="small"><a href="' + l.lien + '" target="_blank">' + l.lienTexte + '</a></span>' : '') +
             menuMode + champPrix + '</td>' + celluleStatut +
             cellFam(0) + cellFam(1) + cellFam(2) + cell(tot, 1, grey) + '</tr>';
   });
   document.getElementById("lignes").innerHTML = html;
-  document.getElementById("pied").innerHTML = '<tr><td colspan="2">Total chiffré à ce jour</td><td class="num">' + fmt(r.t[0]) + '</td><td class="num">' + fmt(r.t[1]) + '</td><td class="num">' + fmt(r.t[2]) + '</td><td class="num">' + fmt(r.t[0] + r.t[1] + r.t[2]) + '</td></tr>';
+  document.getElementById("pied").innerHTML = '<tr><td colspan="2">Total chiffré à ce jour</td>' +
+    [0, 1, 2].map(i => '<td class="num" data-label="' + esc(nomFamille(i)) + '">' + fmt(r.t[i]) + '</td>').join("") +
+    '<td class="num" data-label="Total">' + fmt(r.t[0] + r.t[1] + r.t[2]) + '</td></tr>';
 
   const totalGeneral = r.t[0] + r.t[1] + r.t[2];
   document.getElementById("s-total").textContent = fmt(totalGeneral);
