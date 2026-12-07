@@ -76,20 +76,21 @@ let P = null;            // le module partage.js, une fois chargé
 let mode = "local";      // "local" = cet appareil seulement | "partage" = base en ligne
 let editeur = false;     // code familial saisi ?
 
-function statut(msg){}
+let dernierMsg = "";
+function statut(msg){
+  if (!msg || !P || !P.avertir) return;
+  if (msg.startsWith("● Synchronisé") || msg.startsWith("Connexion")) return;   // simples états : rien à signaler
+  if (msg === dernierMsg && !msg.startsWith("Enregistrement")) return;           // une seule fois, sauf nouvel échec
+  dernierMsg = msg;
+  P.avertir(msg.replace(/^[●○]\s*/, ""));
+}
 
 function render(){
   const verrou = (mode === "partage" && !editeur);
   const list = document.getElementById("task-list");
-  // positions avant, pour faire glisser les lignes vers leur nouvelle place
-  const avant = {};
-  list.querySelectorAll(".task-row").forEach(r => { avant[r.dataset.id] = r.getBoundingClientRect().top; });
   list.innerHTML = "";
-  // tâches à faire d'abord (ordre d'origine), tâches cochées en bas (ordre d'origine)
-  const ordre = TASKS.filter(t => !done[t.id]).concat(TASKS.filter(t => done[t.id]));
-  ordre.forEach(t => {
+  TASKS.forEach(t => {
     const row = document.createElement("div");
-    row.dataset.id = t.id;
     row.className = "task-row" + (done[t.id] ? " done" : "");
     row.innerHTML = `
       <input type="checkbox" id="chk-${t.id}" ${done[t.id] ? "checked" : ""} ${verrou ? "disabled" : ""}>
@@ -111,13 +112,6 @@ function render(){
     list.appendChild(row);
   });
 
-  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches){
-    list.querySelectorAll(".task-row").forEach(r => {
-      const dy = avant[r.dataset.id] - r.getBoundingClientRect().top;
-      if (avant[r.dataset.id] !== undefined && Math.abs(dy) > 1 && r.animate) r.animate([{transform:"translateY(" + dy + "px)"}, {transform:"none"}], {duration:400, easing:"ease"});
-    });
-  }
-
   const total = TASKS.length;
   const doneCount = TASKS.filter(t => done[t.id]).length;
   document.getElementById("progress-fill").style.width = (doneCount/total*100) + "%";
@@ -130,7 +124,7 @@ render();
 // Connexion à la base en ligne (si elle n'est pas joignable, la page marche comme avant, sur cet appareil)
 (async function demarrer(){
   try{
-    P = await import("./partage.js?v=33");
+    P = await import("./partage.js?v=40");
     if (!(await P.connecter())) throw new Error("connexion impossible");
     editeur = P.estEditeur();
     P.installerBarre(ed => { editeur = ed; render(); });

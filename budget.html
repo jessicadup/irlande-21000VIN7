@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <title>Budget — Irlande du Nord</title>
-<link rel="stylesheet" href="css/style.css?v=39">
+<link rel="stylesheet" href="css/style.css?v=40">
 <style>
   .table-wrap{overflow-x:auto;}
   .table-wrap table{min-width:780px;}
@@ -237,7 +237,11 @@ const SEL_SAISIE = ".in-prix, .in-statut, .in-taux, .in-mode, .in-part, .in-mont
 const enSaisie = () => { const a = document.activeElement; return !!(a && a.matches && a.matches(SEL_SAISIE)); };
 const montantTexte = v => (v === null || v === undefined) ? "" : String(v).replace(".", ",");
 
-function majStatut(){}
+function majStatut(){
+  if (!statutTemp) return;
+  const m = statutTemp; statutTemp = "";
+  if (P && P.avertir) P.avertir(m);
+}
 
 function afficher(){
   const r = calculer();
@@ -382,7 +386,7 @@ afficher();
 // Connexion à la base en ligne (si elle n'est pas joignable, la page affiche les valeurs d'origine)
 (async function demarrer(){
   try{
-    P = await import("./partage.js?v=33");
+    P = await import("./partage.js?v=40");
     if (!(await P.connecter())) throw new Error("connexion impossible");
     editeur = P.estEditeur();
     P.installerBarre(ed => { editeur = ed; afficher(); });

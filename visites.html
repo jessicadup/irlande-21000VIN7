@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <title>Visites — Irlande du Nord</title>
-<link rel="stylesheet" href="css/style.css?v=39">
+<link rel="stylesheet" href="css/style.css?v=40">
 <style>
   body.visites{background:#0C0C0C;}
   /* Menu : mêmes liens, posés sur l'image, alignés à droite */
@@ -229,7 +229,11 @@ function carte(c, edit){
   '</div>';
 }
 
-function majStatut(){}
+function majStatut(){
+  if (!statutTemp) return;
+  const m = statutTemp; statutTemp = "";
+  if (P && P.avertir) P.avertir(m);
+}
 
 function afficher(){
   const edit = peutModifier();
@@ -419,7 +423,7 @@ afficher();
 // Connexion à la base en ligne (si elle n'est pas joignable, la page affiche les cartes d'origine)
 (async function demarrer(){
   try{
-    P = await import("./partage.js?v=33");
+    P = await import("./partage.js?v=40");
     if (!(await P.connecter())) throw new Error("connexion impossible");
     try{ C = await import("./cartes.js?v=32"); }catch(e){ C = null; }
     editeur = P.estEditeur();

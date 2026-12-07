@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <title>Feuille de route — Irlande du Nord</title>
-<link rel="stylesheet" href="css/style.css?v=39">
+<link rel="stylesheet" href="css/style.css?v=40">
 <style>
   .small{color:var(--stone); font-size:0.82rem;}
   .tag.st-areserver{color:var(--amber); border-color:var(--amber);}
@@ -246,7 +246,11 @@ function carteEtape(c, edit){
   '</div>';
 }
 
-function majStatut(){}
+function majStatut(){
+  if (!statutTemp) return;
+  const m = statutTemp; statutTemp = "";
+  if (P && P.avertir) P.avertir(m);
+}
 
 function afficherCartes(){
   const edit = peutModifier();
@@ -466,7 +470,7 @@ afficher();
 // Connexion à la base en ligne (si elle n'est pas joignable, la page affiche les cartes d'origine)
 (async function demarrer(){
   try{
-    P = await import("./partage.js?v=35");
+    P = await import("./partage.js?v=40");
     if (!(await P.connecter())) throw new Error("connexion impossible");
     try{ C = await import("./cartes.js?v=35"); }catch(e){ C = null; }
     editeur = P.estEditeur();

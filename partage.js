@@ -111,8 +111,27 @@ function injecterStyle(){
   .pm-input{width:100%; padding:10px 12px; font:inherit; background:var(--basalt); color:var(--fog); border:1px solid var(--stone); border-radius:var(--radius);}
   .pm-err{min-height:1.3em; margin-top:8px; color:var(--amber); font-size:0.85rem;}
   .pm-actions{display:flex; justify-content:flex-end; gap:8px; margin-top:8px;}
-  .pm-box .pm-ok{background:var(--amber); color:var(--basalt);}`;
+  .pm-box .pm-ok{background:var(--amber); color:var(--basalt);}
+  .pm-toast{position:fixed; left:16px; bottom:calc(64px + env(safe-area-inset-bottom, 0px)); z-index:65; max-width:min(420px, calc(100vw - 32px)); cursor:pointer;
+    background:var(--slate); border:1px solid var(--amber); border-radius:var(--radius); padding:10px 14px; font-size:0.85rem; line-height:1.4; color:var(--fog); box-shadow:0 4px 18px rgba(0,0,0,0.45);}
+  .pm-toast[hidden]{display:none;}`;
   document.head.appendChild(st);
+}
+
+// ---------- Message discret (n'apparaît que s'il y a quelque chose à dire) ----------
+let toast = null, toastTimer = null;
+export function avertir(msg){
+  if (!msg) return;
+  injecterStyle();
+  if (!toast){
+    toast = document.createElement("div");
+    toast.className = "pm-toast"; toast.setAttribute("role", "status"); toast.hidden = true;
+    toast.addEventListener("click", () => { toast.hidden = true; });
+    document.body.appendChild(toast);
+  }
+  toast.textContent = msg; toast.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { toast.hidden = true; }, 8000);
 }
 
 // onChange(estEditeur) est appelé à chaque verrouillage / déverrouillage.
