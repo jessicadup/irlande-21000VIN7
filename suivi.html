@@ -5,8 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <title>Suivi des tâches — Irlande du Nord</title>
-<link rel="stylesheet" href="css/style.css?v=40">
-<style>.task-row input:disabled{cursor:not-allowed; opacity:0.55;}</style>
+<link rel="stylesheet" href="css/style.css?v=42">
+<style>
+  .task-row input:disabled{cursor:not-allowed; opacity:0.55;}
+  .btn{font:inherit; cursor:pointer; border-radius:var(--radius); padding:6px 12px; border:1px solid var(--amber); background:transparent; color:var(--amber);}
+  .btn:hover{background:var(--amber); color:var(--basalt);}
+  .btn.discret{border-color:var(--stone); color:var(--stone);}
+  .task-row .btn{margin-left:auto; flex-shrink:0; align-self:center;}
+  .ajout{margin-top:20px;}
+</style>
 </head>
 <body>
 
@@ -37,29 +44,29 @@
 
 
   <div id="task-list"></div>
+  <div class="ajout" id="ajout"></div>
 </main>
 
 <div class="columns-divider"></div>
 <footer>Site privé — lien non référencé, à ne partager qu'en famille</footer>
 
 <script>
-const TASKS = [
-  {id:"dates", title:"Cadrer les dates et la durée"},
-  {id:"passeports", title:"Vérifier les passeports de toute la famille"},
-  {id:"assurance", title:"Prendre une assurance voyage / santé"},
-  {id:"eta", title:"Faire la demande ETA pour tout le monde"},
-  {id:"argent", title:"Prévoir de la monnaie en livres sterling"},
-  {id:"vols", title:"Réserver les vols Toulouse → Dublin"},
-  {id:"itineraire", title:"Définir l'itinéraire géographique"},
-  {id:"logements", title:"Rechercher et réserver les logements (Belfast + Dublin)"},
-  {id:"voiture", title:"Réserver les 2 locations de voiture à Dublin"},
-  {id:"parking", title:"Réserver le parking aéroport Toulouse"},
-  {id:"visites", title:"Planifier les visites et excursions"},
-  {id:"feuille", title:"Construire la feuille de route jour par jour"},
-  {id:"budget", title:"Calculer le budget global et par foyer"},
-  {id:"site", title:"Créer et structurer le site web"},
-  {id:"ligne", title:"Mettre en ligne et partager le lien"},
-  {id:"maj", title:"Tenir le site à jour"},
+// Tâches d'origine (modifiables, supprimables ; les modifications de la base les remplacent)
+const ORIGINE = [
+  {id:"dates", titre:"Cadrer les dates et la durée"},
+  {id:"passeports", titre:"Vérifier les passeports de toute la famille"},
+  {id:"assurance", titre:"Prendre une assurance voyage / santé"},
+  {id:"eta", titre:"Faire la demande ETA pour tout le monde"},
+  {id:"argent", titre:"Prévoir de la monnaie en livres sterling"},
+  {id:"vols", titre:"Réserver les vols Toulouse → Dublin"},
+  {id:"itineraire", titre:"Définir l'itinéraire géographique"},
+  {id:"logements", titre:"Rechercher et réserver les logements (Belfast + Dublin)"},
+  {id:"voiture", titre:"Réserver les 2 locations de voiture à Dublin"},
+  {id:"parking", titre:"Réserver le parking aéroport Toulouse"},
+  {id:"visites", titre:"Planifier les visites et excursions"},
+  {id:"feuille", titre:"Construire la feuille de route jour par jour"},
+  {id:"budget", titre:"Calculer le budget global et par foyer"},
+  {id:"maj", titre:"Tenir le site à jour"},
 ];
 
 const STORAGE_KEY = "irlande_tasks_done";
@@ -71,8 +78,12 @@ function setLocal(d){
   try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(d)); }catch(e){}
 }
 
-let done = getLocal();   // cases cochées
-let P = null;            // le module partage.js, une fois chargé
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+
+let done = getLocal();   // cases cochées : { <id de tâche>: true/false }
+let defs = null;         // tâches modifiées / ajoutées / supprimées, venant de la base : { "t_<id>": {...} ou null }
+let accueilData = null;  // cartes de l'Accueil : leurs titres sont les noms des familles
+let P = null, C = null;  // modules partage.js et cartes.js, une fois chargés
 let mode = "local";      // "local" = cet appareil seulement | "partage" = base en ligne
 let editeur = false;     // code familial saisi ?
 
@@ -85,19 +96,42 @@ function statut(msg){
   P.avertir(msg.replace(/^[●○]\s*/, ""));
 }
 
+const NOMS_DEFAUT = ["Famille N°1", "Famille N°2", "Famille N°3"];
+const nomFamille = i => {
+  const d = accueilData && accueilData["f" + (i + 1)];
+  const n = (d && typeof d === "object" && typeof d.titre === "string") ? d.titre.trim() : "";
+  return n || NOMS_DEFAUT[i];
+};
+const nomQui = q => /^f[123]$/.test(q || "") ? nomFamille(Number(q[1]) - 1) : "";
+const peutModifier = () => mode === "partage" && editeur && !!C;
+
+// Tâches d'origine + modifications de la base (null = tâche supprimée)
+function taches(){
+  const m = new Map();
+  ORIGINE.forEach((x, i) => m.set(x.id, Object.assign({cree: i}, x)));
+  Object.keys(defs || {}).forEach(k => {
+    if (k.slice(0, 2) !== "t_") return;
+    const id = k.slice(2), d = defs[k];
+    if (d === null){ m.delete(id); return; }
+    if (d && typeof d === "object") m.set(id, Object.assign({}, m.get(id) || {}, d, {id}));
+  });
+  return [...m.values()].sort((a, b) => (a.cree || 0) - (b.cree || 0));
+}
+
 function render(){
   const verrou = (mode === "partage" && !editeur);
+  const edit = peutModifier();
+  const liste = taches();
   const list = document.getElementById("task-list");
   list.innerHTML = "";
-  TASKS.forEach(t => {
+  liste.forEach(t => {
     const row = document.createElement("div");
     row.className = "task-row" + (done[t.id] ? " done" : "");
-    row.innerHTML = `
-      <input type="checkbox" id="chk-${t.id}" ${done[t.id] ? "checked" : ""} ${verrou ? "disabled" : ""}>
-      <div>
-        <div class="task-title">${t.title}</div>
-      </div>
-    `;
+    const infos = [t.echeance, nomQui(t.qui)].filter(Boolean).map(esc).join(" · ");
+    row.innerHTML =
+      '<input type="checkbox" id="chk-' + esc(t.id) + '"' + (done[t.id] ? " checked" : "") + (verrou ? " disabled" : "") + '>' +
+      '<div><div class="task-title">' + esc(t.titre) + '</div>' + (infos ? '<div class="task-desc">' + infos + '</div>' : '') + '</div>' +
+      (edit ? '<button type="button" class="btn discret" data-act="edit" data-id="' + esc(t.id) + '">Modifier</button>' : '');
     row.querySelector("input").addEventListener("change", async e => {
       const cochee = e.target.checked;
       done[t.id] = cochee; setLocal(done); render();
@@ -111,13 +145,51 @@ function render(){
     });
     list.appendChild(row);
   });
+  document.getElementById("ajout").innerHTML = edit ? '<button type="button" class="btn" data-act="add">+ Ajouter une tâche</button>' : "";
 
-  const total = TASKS.length;
-  const doneCount = TASKS.filter(t => done[t.id]).length;
-  document.getElementById("progress-fill").style.width = (doneCount/total*100) + "%";
+  const total = liste.length;
+  const doneCount = liste.filter(t => done[t.id]).length;
+  document.getElementById("progress-fill").style.width = (total ? doneCount / total * 100 : 0) + "%";
   document.getElementById("progress-label").textContent = `${doneCount} / ${total} étapes terminées`;
   if (verrou) statut("● Partagé avec la famille. Pour cocher, clique sur « Modifier » (en bas à droite) et entre le code familial.");
 }
+
+async function ecrireTache(id, valeur){
+  const cle = "t_" + id;
+  const avant = defs ? defs[cle] : undefined;
+  defs = Object.assign({}, defs || {}); defs[cle] = valeur;
+  render();
+  try{ await P.fusionner("suivi", {[cle]: valeur}); }
+  catch(err){
+    defs = Object.assign({}, defs);
+    if (avant === undefined) delete defs[cle]; else defs[cle] = avant;
+    render();
+    statut("Enregistrement impossible : réessaie dans un instant.");
+  }
+}
+
+function ouvrir(t){
+  const nouveau = !t;
+  C.ouvrirFormulaire({
+    titre: nouveau ? "Ajouter une tâche" : "Modifier la tâche",
+    champs: [
+      {cle:"titre", label:"Tâche", type:"texte", requis:true},
+      {cle:"echeance", label:"Échéance (facultatif)", type:"texte"},
+      {cle:"qui", label:"Qui s'en occupe (facultatif)", type:"choix", options:[{v:"", l:"—"}, {v:"f1", l:nomFamille(0)}, {v:"f2", l:nomFamille(1)}, {v:"f3", l:nomFamille(2)}]}
+    ],
+    valeurs: nouveau ? {} : t,
+    onValider: v => ecrireTache(nouveau ? C.nouvelId() : t.id, {titre: v.titre, echeance: v.echeance, qui: v.qui, cree: nouveau ? Date.now() : (t.cree || 0)}),
+    onSupprimer: nouveau ? null : () => ecrireTache(t.id, null)
+  });
+}
+
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("[data-act]");
+  if (!b || !peutModifier()) return;
+  if (b.dataset.act === "add") return ouvrir(null);
+  const t = taches().find(x => x.id === b.dataset.id);
+  if (t && b.dataset.act === "edit") ouvrir(t);
+});
 
 render();
 
@@ -126,17 +198,24 @@ render();
   try{
     P = await import("./partage.js?v=40");
     if (!(await P.connecter())) throw new Error("connexion impossible");
+    try{ C = await import("./cartes.js?v=35"); }catch(e){ C = null; }
     editeur = P.estEditeur();
     P.installerBarre(ed => { editeur = ed; render(); });
     mode = "partage";
     statut("Connexion à la liste partagée…");
     render();
+    P.ecouter("accueil", data => { accueilData = data; render(); }, () => { accueilData = null; render(); });
     P.ecouter("suivi", (data, deCache) => {
       if (data === null){
         // Liste partagée encore vide : on y met les cases déjà cochées sur cet appareil
         if (editeur && Object.values(done).some(Boolean)) P.fusionner("suivi", done).catch(() => {});
       } else {
-        done = data; setLocal(done);
+        done = {}; defs = {};
+        Object.keys(data).forEach(k => {
+          if (k.slice(0, 2) === "t_") defs[k] = data[k];
+          else if (typeof data[k] === "boolean") done[k] = data[k];
+        });
+        setLocal(done);
       }
       render();
       statut(deCache ? "○ Dernières données reçues (en attente de connexion)." : "● Synchronisé avec toute la famille.");
