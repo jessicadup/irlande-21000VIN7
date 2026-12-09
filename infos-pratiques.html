@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Infos pratiques — Irlande du Nord</title>
+<link rel="stylesheet" href="css/style.css?v=47">
+<style>
+  body.infos{background:#0C0C0C;}
+  /* Menu : mêmes liens, posés sur l'image, alignés à droite */
+  body.infos header.site-header{position:fixed; top:0; left:0; right:0; background:transparent; backdrop-filter:none; border-bottom:0;}
+  body.infos .brand{display:none;}
+  body.infos .nav-wrap{justify-content:flex-end;}
+  .sr{position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0;}
+
+  /* Cartes à fond transparent (voile léger), comme les autres pages illustrées */
+  body.infos .card{background:rgba(20,24,28,0.38); border-color:rgba(139,154,150,0.28);}
+  .grid .card{margin-top:0;}
+
+  /* Page figée : le fond et le menu ne bougent pas, seul le cadre du centre défile.
+     --u = 1 unité de l'image (1376 px de large sur ordinateur, 768 px sur téléphone). Le titre est dessiné dans l'image. */
+  html, body.infos{height:100%; overflow:hidden;}
+  .scene{position:fixed; inset:0; container-type:size; overflow:hidden;}
+  .toile, .toile-bas, .defile{--u:min(0.07267cqw, 0.13021cqh);}
+  .toile-bas{display:none;}
+  .toile{position:absolute; z-index:1; top:0; left:50%; transform:translateX(-50%); width:calc(1376 * var(--u)); height:calc(768 * var(--u));
+    background:url("fond-infos.jpg?v=47") 0 0 / 100% 100% no-repeat;
+    -webkit-mask-image:linear-gradient(to bottom, #000 96%, transparent); mask-image:linear-gradient(to bottom, #000 96%, transparent);}
+  /* fenêtre plus large que l'image : bords fondus à gauche et à droite */
+  .scene.etroit .toile{-webkit-mask-image:linear-gradient(to right, transparent, #000 5%, #000 95%, transparent), linear-gradient(to bottom, #000 96%, transparent);
+    -webkit-mask-composite:source-in; mask-image:linear-gradient(to right, transparent, #000 5%, #000 95%, transparent), linear-gradient(to bottom, #000 96%, transparent); mask-composite:intersect;}
+  .defile{position:absolute; z-index:2; top:calc(262 * var(--u)); height:calc(420 * var(--u)); left:50%; transform:translateX(-50%); width:calc(800 * var(--u)); min-width:min(300px, 94vw); min-height:160px;
+    overflow-y:auto; overscroll-behavior:contain; scrollbar-width:none;
+    -webkit-mask-image:linear-gradient(to bottom, transparent, #000 22px, #000 calc(100% - 22px), transparent); mask-image:linear-gradient(to bottom, transparent, #000 22px, #000 calc(100% - 22px), transparent);}
+  .defile::-webkit-scrollbar{display:none;}
+  /* Barre de défilement au bord droit de la page : elle fait défiler le cadre */
+  .rail{position:fixed; top:0; right:0; bottom:0; width:14px; overflow-y:scroll; z-index:40; scrollbar-width:thin; scrollbar-color:var(--stone) transparent;}
+  .rail[hidden]{display:none;}
+  #rail-cale{width:1px;}
+  .defile .columns-divider{margin-top:24px;}
+  .page-lede{margin:0 0 20px;}
+
+  @media (max-width:900px) and (orientation:portrait){
+    .toile, .toile-bas, .defile{--u:0.13021cqw;}
+    .toile{left:0; transform:none; width:100%; height:calc(350 * var(--u)); background-image:url("fond-infos-m-haut.webp?v=47");
+      -webkit-mask-image:linear-gradient(to bottom, #000 85%, transparent); mask-image:linear-gradient(to bottom, #000 85%, transparent);}
+    .scene.etroit .toile{-webkit-mask-image:linear-gradient(to bottom, #000 85%, transparent); mask-image:linear-gradient(to bottom, #000 85%, transparent);}
+    .toile-bas{display:block; position:absolute; z-index:1; left:0; right:0; bottom:0; height:calc(336 * var(--u));
+      background:url("fond-infos-m-bas.webp?v=47") center bottom / 100% 100% no-repeat;
+      -webkit-mask-image:linear-gradient(to top, #000 85%, transparent); mask-image:linear-gradient(to top, #000 85%, transparent);}
+    .defile{top:calc(350 * var(--u)); height:auto; bottom:calc(336 * var(--u)); left:0; right:0; transform:none; width:auto; min-width:0; padding:0 16px;}
+  }
+</style>
+</head>
+<body class="infos">
+
+<header class="site-header">
+  <div class="nav-wrap">
+    <div class="brand"><span class="mark"></span> Irlande du Nord</div>
+    <input type="checkbox" id="menu-check" class="menu-check" aria-label="Ouvrir le menu">
+    <label for="menu-check" class="menu-btn">Menu</label>
+    <nav class="main-nav">
+      <a href="index.html">Accueil</a>
+      <a href="feuille-de-route.html">Feuille de route</a>
+      <a href="logements.html">Logements</a>
+      <a href="visites.html">Visites</a>
+      <a href="infos-pratiques.html" class="active">Infos pratiques</a>
+      <a href="budget.html">Budget</a>
+      <a href="suivi.html">Suivi</a>
+    </nav>
+  </div>
+</header>
+
+<div class="scene" id="scene">
+  <div class="toile" id="toile"></div>
+  <div class="toile-bas" id="toile-bas"></div>
+
+  <div class="rail" id="rail" hidden><div id="rail-cale"></div></div>
+
+  <div class="defile" id="defile">
+    <div class="colonne">
+      <h1 class="sr">Infos pratiques</h1>
+      <p class="page-lede">L'Irlande du Nord fait partie du Royaume-Uni : quelques points à anticiper, différents d'un voyage dans l'UE.</p>
+
+      <div class="grid grid-2">
+    <div class="card">
+      <h3>ETA — Autorisation de voyage électronique</h3>
+      <div class="meta">Obligatoire pour tout le monde, y compris les enfants</div>
+      <p style="margin:0;">
+        Depuis le <strong>25 février 2026</strong>, le Royaume-Uni exige une <strong>ETA (Electronic Travel Authorisation)</strong> pour tous les ressortissants français, sans exception d'âge — bébés et enfants compris. C'est individuel : une demande par personne.
+      </p>
+      <p style="margin-top:12px; color:var(--stone); font-size:0.88rem;">
+        Prix : environ 23€ (£20) par personne, soit ~<strong>184€ pour les 8 voyageurs</strong>. Délai d'obtention : 2-3 jours. À demander via l'appli officielle « UK ETA » ou sur gov.uk — se méfier des sites tiers qui la surfacturent. Valable plusieurs entrées, mais devient caduque si le passeport est renouvelé entretemps : à demander une fois les nouveaux passeports en main.
+      </p>
+      <p style="margin-top:12px;"><a href="https://www.gov.uk/guidance/apply-for-an-electronic-travel-authorisation-eta" target="_blank">→ Démarche officielle ETA</a></p>
+    </div>
+
+    <div class="card">
+      <h3>Passeport</h3>
+      <div class="meta">Obligatoire pour tout le monde</div>
+      <p style="margin:0;">
+        Depuis le 1er octobre 2021, la carte nationale d'identité française n'est plus acceptée par les autorités britanniques.
+        Un <strong>passeport en cours de validité</strong> est obligatoire pour chaque voyageur, y compris les enfants (passeport individuel, même pour un bébé).
+      </p>
+      <p style="margin-top:12px; color:var(--stone); font-size:0.88rem;">
+        Thib et Jess : demande de renouvellement lancée, passeports à récupérer. Tony et Aude, et David : vérifier les dates d'expiration et lancer le renouvellement si besoin (compter plusieurs semaines).
+      </p>
+      <p style="margin-top:12px;"><a href="https://www.service-public.gouv.fr/particuliers/vosdroits/F21091" target="_blank">→ Démarche officielle de renouvellement de passeport</a></p>
+    </div>
+
+    <div class="card">
+      <h3>Assurance voyage / santé</h3>
+      <div class="meta">À prévoir</div>
+      <p style="margin:0;">
+        La Carte européenne d'assurance maladie (CEAM) ne couvre pas le Royaume-Uni depuis le Brexit. Une assurance voyage (souvent incluse avec certaines cartes bancaires) est recommandée.
+      </p>
+    </div>
+
+    <div class="card">
+      <h3>Vaccins</h3>
+      <div class="meta">Aucun vaccin obligatoire</div>
+      <p style="margin:0;">
+        Pas de vaccination spécifique exigée pour se rendre au Royaume-Uni. Il est conseillé, comme pour tout voyage, de vérifier que les vaccins habituels (calendrier vaccinal français) sont à jour, notamment pour les enfants.
+      </p>
+    </div>
+
+    <div class="card">
+      <h3>Monnaie</h3>
+      <div class="meta">Livre sterling (GBP)</div>
+      <p style="margin:0;">
+        L'Irlande du Nord utilise la <strong>livre sterling (£)</strong>, et non l'euro — contrairement à la République d'Irlande voisine. Euros à Dublin, livres sterling en Irlande du Nord (carburant, parkings, restaurants).
+        Les cartes bancaires françaises fonctionnent normalement (vérifier les frais de change/retrait à l'étranger auprès de votre banque).
+      </p>
+    </div>
+
+    <div class="card">
+      <h3>Conduite</h3>
+      <p style="margin:0;">
+        À gauche, partout sur l'île, volant à droite. Aux ronds-points, priorité aux véhicules déjà engagés. Le permis français est valable. Prévoir la carte plastique : certains loueurs refusent le permis numérique.
+      </p>
+      <p style="margin-top:12px;"><a href="https://www.ireland.com/en-us/home/plan-your-trip/travel/driving-in-ireland/" target="_blank" rel="noopener">→ Guide officiel de la conduite en Irlande</a></p>
+    </div>
+
+    <div class="card">
+      <h3>Vitesse</h3>
+      <p style="margin:0;">
+        En Irlande du Nord, les panneaux sont en <strong>mph</strong> : 30 mph (≈ 48 km/h) en ville, 60 mph (≈ 97 km/h) hors agglomération, 70 mph (≈ 113 km/h) sur autoroute. En République d'Irlande (le 11 avril à l'arrivée, puis les 15 et 16 avril à Dublin), ils sont en <strong>km/h</strong> : 50 en ville, 80 ou 100 sur route, 120 sur autoroute. La frontière est ouverte, sans contrôle : seuls les panneaux changent.
+      </p>
+    </div>
+
+    <div class="card">
+      <h3>Voitures de location et frontière</h3>
+      <p style="margin:0;">
+        Les voitures sont louées à Dublin et vont jusqu'à Belfast. Prévenir le loueur et vérifier que l'assurance couvre l'Irlande du Nord. Exemple chez Enterprise : pas de supplément pour l'Irlande du Nord, mais il faut le signaler à l'avance. À confirmer chez le loueur choisi.
+      </p>
+    </div>
+
+    <div class="card">
+      <h3>Prises électriques</h3>
+      <p style="margin:0;">
+        Type G (trois fiches rectangulaires), 230 V, en Irlande du Nord comme en République d'Irlande. Les prises françaises ne rentrent pas : prévoir des adaptateurs pour chaque famille.
+      </p>
+    </div>
+      </div>
+    </div>
+
+    <div class="columns-divider"></div>
+    <footer>Site privé — lien non référencé, à ne partager qu'en famille</footer>
+  </div>
+</div>
+
+<script>
+const MOBILE = window.matchMedia("(max-width:900px) and (orientation:portrait)");   // même seuil que la mise en page téléphone
+const scene = document.getElementById("scene");
+// Fenêtre plus large que l'image : on fond les bords gauche et droit
+const regler = () => scene.classList.toggle("etroit", !MOBILE.matches && scene.clientWidth / scene.clientHeight > 1376 / 768 + 0.01);
+window.addEventListener("resize", regler); MOBILE.addEventListener("change", regler); regler();
+
+// Barre de défilement au bord droit : elle suit le cadre dans les deux sens
+const defile = document.getElementById("defile"), rail = document.getElementById("rail"), cale = document.getElementById("rail-cale");
+const coef = () => (cale.offsetHeight - rail.clientHeight) / Math.max(1, defile.scrollHeight - defile.clientHeight);
+function majRail(){
+  const actif = defile.scrollHeight > defile.clientHeight + 1;
+  rail.hidden = !actif;
+  if (!actif) return;
+  cale.style.height = (defile.scrollHeight * rail.clientHeight / defile.clientHeight) + "px";
+  const v = defile.scrollTop * coef();
+  if (Math.abs(rail.scrollTop - v) > 1) rail.scrollTop = v;
+}
+defile.addEventListener("scroll", () => {
+  const v = defile.scrollTop * coef();
+  if (Math.abs(rail.scrollTop - v) > 1) rail.scrollTop = v;
+});
+rail.addEventListener("scroll", () => {
+  const v = rail.scrollTop / coef();
+  if (Math.abs(defile.scrollTop - v) > 1) defile.scrollTop = v;
+});
+if (window.ResizeObserver){ const ro = new ResizeObserver(majRail); ro.observe(defile); ro.observe(defile.querySelector(".colonne")); }
+window.addEventListener("resize", majRail);
+majRail();
+// La molette fonctionne partout sur la page : elle fait défiler le cadre
+window.addEventListener("wheel", e => {
+  if (defile.contains(e.target) || rail.contains(e.target) || e.ctrlKey) return;
+  defile.scrollTop += e.deltaY;
+}, {passive:true});
+</script>
+</body>
+</html>
