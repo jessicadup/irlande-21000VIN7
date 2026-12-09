@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <title>Budget — Irlande du Nord</title>
-<link rel="stylesheet" href="css/style.css?v=45">
+<link rel="stylesheet" href="css/style.css?v=46">
 <style>
   .table-wrap{overflow-x:auto;}
   .table-wrap table{min-width:780px;}
@@ -113,16 +113,18 @@
 //          - ligne normale : quantité (personnes, billets…) ; coût = tarif × quantité
 //          - ligne « partage:true » : coût réparti au prorata de ces parts (4 / 3 / 1 = nombre de personnes) ;
 //            coût total = tarif × nb (nb = nombre d'unités, par ex. 2 voitures ; 1 si absent)
+// fourchette : estimation provisoire {min, max}, utilisée seulement tant que la ligne est « À chiffrer » ; par personne / par voiture / par famille
+//          (× parts ou × nb) comme le tarif, ou « au total » si total:true. Elle disparaît dès qu'un vrai tarif est saisi.
 // statut : "reserve" (payé ou réservé) | "estime" | "a_chiffrer" | "hypothese" (affiché mais non compté)
 const TAUX_LIVRE = 1.15; // 1 £ = 1,15 € (indicatif, à ajuster)
 
 const LIGNES = [
-  {id:"vols", cat:"Transport", poste:"Vols Toulouse ↔ Dublin", unite:"par personne", prix:null, devise:"EUR", q1:4, q2:3, q3:1, statut:"a_chiffrer", lien:"https://www.aerlingus.com/fr-fr/", lienTexte:"Aer Lingus →"},
-  {id:"voiture", cat:"Transport", poste:"Location de voiture à Dublin", unite:"par voiture", prix:null, devise:"EUR", partage:true, nb:2, q1:4, q2:3, q3:1, statut:"a_chiffrer"},
+  {id:"vols", fourchette:{min:48, max:150}, cat:"Transport", poste:"Vols Toulouse ↔ Dublin", unite:"par personne", prix:null, devise:"EUR", q1:4, q2:3, q3:1, statut:"a_chiffrer", lien:"https://www.aerlingus.com/fr-fr/", lienTexte:"Aer Lingus →"},
+  {id:"voiture", fourchette:{min:250, max:500}, cat:"Transport", poste:"Location de voiture à Dublin", unite:"par voiture", prix:null, devise:"EUR", partage:true, nb:2, q1:4, q2:3, q3:1, statut:"a_chiffrer"},
   {id:"parking", cat:"Transport", poste:"Parking aéroport de Toulouse", unite:"par voiture", prix:65, devise:"EUR", partage:true, nb:2, q1:4, q2:3, q3:1, statut:"estime"},
 
-  {id:"logement_belfast", cat:"Hébergement", poste:"Logement Belfast", unite:"au total", prix:null, devise:"EUR", partage:true, q1:4, q2:3, q3:1, statut:"a_chiffrer"},
-  {id:"logement_dublin", cat:"Hébergement", poste:"Logement Dublin", unite:"au total", prix:null, devise:"EUR", partage:true, q1:4, q2:3, q3:1, statut:"a_chiffrer"},
+  {id:"logement_belfast", fourchette:{min:600, max:1400}, cat:"Hébergement", poste:"Logement Belfast", unite:"au total", prix:null, devise:"EUR", partage:true, q1:4, q2:3, q3:1, statut:"a_chiffrer"},
+  {id:"logement_dublin", fourchette:{min:150, max:210}, cat:"Hébergement", poste:"Logement Dublin", unite:"au total", prix:null, devise:"EUR", partage:true, q1:4, q2:3, q3:1, statut:"a_chiffrer"},
 
   {id:"titanic_f1", cat:"Visites", poste:"Titanic Belfast, {f1}", unite:"billet famille", prix:62, devise:"GBP", q1:1, q2:0, q3:0, statut:"estime"},
   {id:"titanic_n2", cat:"Visites", poste:"Titanic Belfast, {f2}", unite:"par billet", prix:24.95, devise:"GBP", q1:0, q2:3, q3:0, statut:"estime"},
@@ -134,9 +136,9 @@ const LIGNES = [
   {id:"passeport_ado_f2", cat:"Démarches", poste:"Passeport ado (16 ans), {f2}", unite:"par passeport", prix:42, devise:"EUR", q1:0, q2:1, q3:0, statut:"hypothese"},
   {id:"passeport_adulte_n3", cat:"Démarches", poste:"Passeport adulte, {f3}", unite:"par passeport", prix:86, devise:"EUR", q1:0, q2:0, q3:1, statut:"hypothese"},
   {id:"eta", cat:"Démarches", poste:"ETA (autorisation de voyage UK)", unite:"par personne", prix:23, devise:"EUR", q1:4, q2:3, q3:1, statut:"estime"},
-  {id:"assurance", cat:"Démarches", poste:"Assurance voyage / santé", unite:"par famille", prix:null, devise:"EUR", q1:1, q2:1, q3:1, statut:"a_chiffrer"},
+  {id:"assurance", fourchette:{min:25, max:100}, cat:"Démarches", poste:"Assurance voyage / santé", unite:"par famille", prix:null, devise:"EUR", q1:1, q2:1, q3:1, statut:"a_chiffrer"},
 
-  {id:"sur_place", cat:"Sur place", poste:"Repas, carburant, divers", unite:"par famille", prix:null, devise:"EUR", q1:1, q2:1, q3:1, statut:"a_chiffrer"}
+  {id:"sur_place", fourchette:{min:1200, max:2300, total:true, unite:"au total"}, cat:"Sur place", poste:"Repas, carburant, divers", unite:"par famille", prix:null, devise:"EUR", q1:1, q2:1, q3:1, statut:"a_chiffrer"}
 ];
 // ======================================================================
 //  Fin des chiffres. Ci-dessous : le calcul et l'affichage (ne pas toucher).
@@ -172,6 +174,8 @@ const nomFamille = i => {
 const libelle = l => String(l.poste).replace(/\{f([123])\}/g, (m, n) => nomFamille(Number(n) - 1));
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 const fmt = n => new Intl.NumberFormat("fr-FR", {style:"currency", currency:"EUR", maximumFractionDigits:0}).format(Math.round(n));
+const nbf = n => new Intl.NumberFormat("fr-FR", {maximumFractionDigits:0}).format(Math.round(n));
+const cellEst = e => '<td class="num grey" style="white-space:nowrap;" data-label="Total">≈ ' + nbf(e[0]) + ' – ' + nbf(e[1]) + ' €</td>';
 const fmtUnit = (prix, devise) => devise === "GBP"
   ? "£" + String(prix).replace(".", ",")
   : new Intl.NumberFormat("fr-FR", {style:"currency", currency:"EUR", maximumFractionDigits:2}).format(prix);
@@ -220,10 +224,18 @@ function appliquerLogements(){
 }
 function recalculer(){ appliquer(budgetData); appliquerLogements(); }
 
+// Estimation d'une ligne encore « À chiffrer » : [minimum, maximum] pour toute la ligne
+function estimer(l){
+  const f = l.fourchette; if (!f) return null;
+  const k = f.total ? 1 : (l.partage ? (l.nb || 1) : l.parts[0] + l.parts[1] + l.parts[2]);
+  return [f.min * k, f.max * k];
+}
+
 function calculer(){
-  const r = {t:[0, 0, 0], paye:0, hypo:0, manque:[]};
+  const r = {t:[0, 0, 0], paye:0, hypo:0, manque:[], estMin:0, estMax:0};
   LIGNES.forEach(l => {
     const q = l.parts;
+    l.est = null;
     let vide;
     if (l.mode === "montants"){
       vide = l.montants.every(v => v === null);
@@ -239,6 +251,8 @@ function calculer(){
     }
     if (vide || l.statut === "a_chiffrer"){
       if (!r.manque.includes(l.poste)) r.manque.push(l.poste);
+      l.est = estimer(l);
+      if (l.est){ r.estMin += l.est[0]; r.estMax += l.est[1]; }
       return;
     }
     const somme = l.e[0] + l.e[1] + l.e[2];
@@ -299,10 +313,11 @@ function afficher(){
       ? '<td><select class="in-statut" data-id="' + l.id + '" aria-label="Statut : ' + nomL + '">' + Object.keys(STATUTS).map(k => '<option value="' + k + '"' + (k === l.statut ? ' selected' : '') + '>' + STATUTS[k].label + '</option>').join("") + '</select></td>'
       : '<td><span class="tag ' + st.cls + '">' + st.label + '</span></td>';
     html += '<tr class="ligne"><td><strong>' + nomL + '</strong>' + (calc ? '<br><span class="small">' + calc + '</span>' : '') +
+            (l.est ? '<br><span class="small">Estimation : ' + nbf(l.fourchette.min) + ' à ' + nbf(l.fourchette.max) + ' € (' + esc(l.fourchette.unite || l.unite) + ')</span>' : '') +
             (l.auto ? '<br><span class="small" style="color:var(--sea);">Alimenté par la page Logements : ' + esc(l.auto.join(" + ")) + '.</span>' : '') +
             (l.lien ? '<br><span class="small"><a href="' + l.lien + '" target="_blank">' + l.lienTexte + '</a></span>' : '') +
             menuMode + champPrix + '</td>' + celluleStatut +
-            cellFam(0) + cellFam(1) + cellFam(2) + cell(tot, 1, grey) + '</tr>';
+            cellFam(0) + cellFam(1) + cellFam(2) + (l.est ? cellEst(l.est) : cell(tot, 1, grey)) + '</tr>';
   });
   document.getElementById("lignes").innerHTML = html;
   document.getElementById("pied").innerHTML = '<tr><td colspan="2">Total chiffré à ce jour</td>' +
@@ -317,6 +332,7 @@ function afficher(){
   document.getElementById("s-pp").textContent = fmt(totalGeneral / 8);
 
   let infos = "";
+  if (r.estMax > 0) infos += '<p style="margin:0 0 8px; font-size:0.92rem;">Estimation provisoire avec les postes à chiffrer : entre <strong>' + fmt(totalGeneral + r.estMin) + '</strong> et <strong>' + fmt(totalGeneral + r.estMax) + '</strong> (soit ' + fmt((totalGeneral + r.estMin) / 8) + ' à ' + fmt((totalGeneral + r.estMax) / 8) + ' par personne).</p>';
   infos += edit
     ? '<p class="small" style="margin:0;">Livres converties en euros à 1 £ = <input class="in-taux" data-id="_taux" inputmode="decimal" autocomplete="off" value="' + montantTexte(taux) + '" aria-label="Taux livre en euro"> € (taux indicatif).</p>'
     : '<p class="small" style="margin:0;">Livres converties en euros à 1 £ = ' + String(taux).replace(".", ",") + ' € (taux indicatif).</p>';
