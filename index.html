@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <title>Irlande du Nord — Notre voyage</title>
-<link rel="stylesheet" href="css/style.css?v=47">
+<link rel="stylesheet" href="css/style.css?v=48">
 <style>
   body.accueil{background:#0B0B0B;}
   /* Menu : mêmes liens, posés sur l'image, alignés à droite */
@@ -114,7 +114,7 @@ const TITRES = [
 // Noms posés sur la carte : x, y = centre ; s = taille ; cls = couleur / style ; d = image ordinateur (1376 × 768), m = image téléphone (768 × 1376)
 const ETIQUETTES = [
   {id:"e_giants",   cls:"blanc",  d:{x:880,  y:152, s:18}, m:{x:529, y:447,  s:18},   texte:"Giant's\nCauseway"},
-  {id:"e_duntte",   cls:"blanc",  d:{x:947,  y:198, s:18}, m:{x:601, y:497,  s:18},   texte:"Duntte\nCauseway"},
+  {id:"e_carrick",  cls:"blanc",  d:{x:947,  y:198, s:18}, m:{x:601, y:497,  s:18},   texte:"Carrick-a-Rede"},
   {id:"e_nord",     cls:"creme",  d:{x:1089, y:157, s:19}, m:{x:664, y:388,  s:22},   texte:"N"},
   {id:"e_derry",    cls:"sombre", d:{x:674,  y:297, s:14}, m:{x:325, y:601,  s:14},   texte:"DERRY/LONDONDERRY\nWalls"},
   {id:"e_dunluce",  cls:"sombre", d:{x:623,  y:352, s:16}, m:{x:270, y:660,  s:17},   texte:"Dunluce\nCastle"},
@@ -131,7 +131,8 @@ const ETIQUETTES = [
   {id:"e_armagh",   cls:"region", d:{x:769,  y:534, s:18}, m:{x:436, y:870,  s:17},   texte:"ARMAGH"},
   {id:"e_down",     cls:"region", d:{x:963,  y:501, s:18}, m:{x:643, y:834,  s:18},   texte:"DOWN"},
   {id:"e_mourne",   cls:"sombre", d:{x:875,  y:612, s:14}, m:{x:546, y:955,  s:16},   texte:"Mourne\nMountains"},
-  {id:"e_sea",      cls:"mer",    d:{x:706,  y:668, s:19}, m:{x:421, y:1026, s:19},   texte:"Irish Sea"}
+  {id:"e_sea",      cls:"mer",    d:{x:706,  y:668, s:19}, m:{x:421, y:1026, s:19},   texte:"Irish Sea"},
+  {id:"e_dublin",   cls:"blanc",  d:{x:905,  y:705, s:19}, m:{x:604, y:997,  s:19},   texte:"DUBLIN ↓"}
 ];
 const MOBILE = window.matchMedia("(max-width:700px)");
 const place = t => MOBILE.matches ? t.m : t.d;
@@ -204,7 +205,7 @@ document.addEventListener("click", e => {
 // ---------- Compte à rebours jusqu'au décollage de Toulouse ----------
 const DEBUT = new Date(2026, 10, 22, 0, 0);    // début de l'organisation (départ de l'avion sur la ligne)
 const DEPART = new Date(2027, 3, 11, 13, 50);  // décollage de Toulouse
-const CD_POS = {d:{x:151, y:322, s:17, w:360}, m:{x:42, y:444, s:26, w:295}};   // x, y = coin haut-gauche ; s = taille ; w = largeur
+const CD_POS = {d:{x:151, y:322, s:17, w:390}, m:{x:42, y:444, s:26, w:295}};   // x, y = coin haut-gauche ; s = taille ; w = largeur
 const UNITES = ["dodos", "semaines", "heures", "minutes"];
 let uniteCd = 0, dernierCd = "", premierCd = true;
 const pl = (n, mot, aff) => (aff || n) + " " + mot + (n > 1 ? "s" : "");
@@ -231,7 +232,7 @@ function majCompte(){
   else if (jours < 0) html = "Bon voyage en Irlande du Nord ☘";
   else if (jours === 0) html = "C'est aujourd'hui : direction Dublin ☘";
   else if (jours === 1){ html = "Demain, on s'envole !"; prog = avance; }
-  else { bascule = true; prog = avance; html = 'Plus que <strong class="cd-n">' + dureeCd(now, jours) + '</strong> avant le départ !'; }
+  else { bascule = true; prog = avance; html = 'Plus que <strong class="cd-n">' + dureeCd(now, jours) + '</strong> avant le départ\u00a0!'; }
   html = bascule ? '<button type="button" class="cd-main">' + html + '\u2060<span class="cd-r" aria-hidden="true">↻</span></button>' : '<div class="cd-main">' + html + '</div>';
   if (html !== dernierCd){ dernierCd = html; document.getElementById("cd-texte").innerHTML = html; }
   document.getElementById("cd-piste").hidden = !piste;
