@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <title>Irlande du Nord — Notre voyage</title>
-<link rel="stylesheet" href="css/style.css?v=48">
+<link rel="stylesheet" href="css/style.css?v=49">
 <style>
   body.accueil{background:#0B0B0B;}
   /* Menu : mêmes liens, posés sur l'image, alignés à droite */
@@ -43,9 +43,7 @@
 
   /* Compte à rebours : même principe que les textes (unités de l'image), posé dans la zone sombre sous le lien */
   .cd{position:absolute; left:calc(var(--x) * var(--u)); top:calc(var(--y) * var(--u)); width:calc(var(--w) * var(--u));
-    font-family:'Work Sans', sans-serif; font-size:max(11px, calc(var(--s) * var(--u))); line-height:1.2; color:#E6E9EC;
-    padding:0.45em 0.7em 0.55em; background:rgba(20,24,28,0.55); border:1px solid rgba(139,154,150,0.3); border-radius:var(--radius);
-    -webkit-backdrop-filter:blur(2px); backdrop-filter:blur(2px);}
+    font-family:'Work Sans', sans-serif; font-size:max(11px, calc(var(--s) * var(--u))); line-height:1.2; color:#E6E9EC;}
   .cd[hidden], .cd-piste[hidden]{display:none;}
   .cd-main{display:block; width:100%; margin:0; padding:0; border:0; background:none; font:inherit; color:inherit; text-align:left;}
   button.cd-main{cursor:pointer;}
@@ -108,8 +106,7 @@
 // Titre, dates et lien : y = hauteur du centre, sur une image de 1376 × 768
 const TITRES = [
   {id:"t_titre", d:{x:151, y:163, s:52}, m:{x:50, y:229, s:80}, texte:"Notre voyage en\nIrlande du Nord"},
-  {id:"t_dates", d:{x:151, y:243, s:27}, m:{x:50, y:345, s:39}, texte:"11 au 16 Avril 2027"},
-  {id:"t_lien",  d:{x:151, y:300, s:20}, m:{x:50, y:420, s:26}, texte:"Voir la feuille de route >"}
+  {id:"t_dates", d:{x:151, y:243, s:27}, m:{x:50, y:345, s:39}, texte:"11 au 16 Avril 2027"}
 ];
 // Noms posés sur la carte : x, y = centre ; s = taille ; cls = couleur / style ; d = image ordinateur (1376 × 768), m = image téléphone (768 × 1376)
 const ETIQUETTES = [
@@ -169,7 +166,6 @@ function afficher(){
   document.getElementById("hero-textes").innerHTML =
     '<h1 class="t-ancre t-titre' + cls(edit) + '"' + st(t("t_titre")) + attrs("t_titre", edit) + '>' + nl(bloc("t_titre").texte) + '</h1>' +
     '<p class="t-ancre t-dates' + cls(edit) + '"' + st(t("t_dates")) + attrs("t_dates", edit) + '>' + nl(bloc("t_dates").texte) + '</p>' +
-    '<a class="t-ancre t-lien' + cls(edit) + '" href="feuille-de-route.html"' + st(t("t_lien")) + attrs("t_lien", edit) + '>' + nl(bloc("t_lien").texte) + '</a>' +
     '<div class="etiquettes">' + ETIQUETTES.map(l =>
       '<span class="etq ' + l.cls + cls(edit) + '"' + st(l) + attrs(l.id, edit) + '>' + nl(bloc(l.id).texte) + '</span>'
     ).join("") + '</div>';
@@ -205,7 +201,7 @@ document.addEventListener("click", e => {
 // ---------- Compte à rebours jusqu'au décollage de Toulouse ----------
 const DEBUT = new Date(2026, 10, 22, 0, 0);    // début de l'organisation (départ de l'avion sur la ligne)
 const DEPART = new Date(2027, 3, 11, 13, 50);  // décollage de Toulouse
-const CD_POS = {d:{x:151, y:322, s:17, w:390}, m:{x:42, y:444, s:26, w:295}};   // x, y = coin haut-gauche ; s = taille ; w = largeur
+const CD_POS = {d:{x:151, y:290, s:17, w:390}, m:{x:50, y:404, s:26, w:295}};   // x, y = coin haut-gauche ; s = taille ; w = largeur
 const UNITES = ["dodos", "semaines", "heures", "minutes"];
 let uniteCd = 0, dernierCd = "", premierCd = true;
 const pl = (n, mot, aff) => (aff || n) + " " + mot + (n > 1 ? "s" : "");
