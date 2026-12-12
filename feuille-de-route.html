@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <title>Feuille de route — Irlande du Nord</title>
-<link rel="stylesheet" href="css/style.css?v=50">
+<link rel="stylesheet" href="css/style.css?v=55">
 <style>
   .small{color:var(--stone); font-size:0.82rem;}
   .tag.st-areserver{color:var(--amber); border-color:var(--amber);}
@@ -307,7 +307,7 @@ const TEXTES = {
 };
 const MOBILE = window.matchMedia("(max-width:900px) and (orientation:portrait)");
 const CHAMPS_TEXTE = [
-  {cle:"texte", label:"Texte (Entrée = nouvelle ligne)", type:"long", requis:true}
+  {cle:"texte", label:"Texte (Entrée = nouvelle ligne)", type:"long", requis:false}
 ];
 const nl = s => esc(s).replace(/\n/g, "<br>");
 const txt = id => {
@@ -315,6 +315,7 @@ const txt = id => {
   return (d && typeof d === "object" && typeof d.texte === "string" && d.texte.trim()) ? d.texte : TEXTES[id].texte;
 };
 const cle = () => MOBILE.matches ? "m" : "d";
+const supprime = id => !!(textes && textes[id] && typeof textes[id] === "object" && textes[id].supprime);   // texte supprimé : plus affiché
 const pos = id => {
   const o = TEXTES[id][cle()], d = textes && textes[id] && textes[id]["p" + cle()];
   return (d && typeof d === "object" && isFinite(d.x) && isFinite(d.y)) ? {x: d.x, y: d.y, s: o.s} : o;
@@ -324,7 +325,7 @@ const peutDeplacer = () => mode === "partage" && mep;
 function afficher(){
   afficherCartes();
   const edit = peutModifier(), modifT = edit || peutDeplacer();
-  document.getElementById("textes-h").innerHTML = Object.keys(TEXTES).map(id => {
+  document.getElementById("textes-h").innerHTML = Object.keys(TEXTES).filter(id => !supprime(id)).map(id => {
     const t = TEXTES[id], p = pos(id);
     return '<' + t.tag + ' class="txt ' + t.cls + (edit ? ' modif' : '') + (peutDeplacer() ? ' deplace' : '') + '" style="--x:' + p.x + '; --y:' + p.y + '; --s:' + p.s + '"' +
       (modifT ? ' data-id="' + id + '" title="' + (peutDeplacer() ? 'Déplacer ce texte' : 'Modifier ce texte') + '"' : '') + '>' + nl(txt(id)) + '</' + t.tag + '>';
@@ -355,12 +356,16 @@ async function ecrirePos(id, p){
     statutTemp = "Enregistrement impossible : réessaie dans un instant."; afficher();
   }
 }
+const CONFIRM_VIDE = "Aucun texte saisi, voulez-vous supprimer ce cadre ?";
 function ouvrirTexte(id){
   C.ouvrirFormulaire({
     titre: "Modifier le texte",
     champs: CHAMPS_TEXTE,
     valeurs: {texte: txt(id)},
-    onValider: v => ecrireTexte(id, {texte: v.texte})
+    onValider: v => {
+      if (v.texte.trim() !== "") return ecrireTexte(id, {texte: v.texte});
+      if (window.confirm(CONFIRM_VIDE)) return ecrireTexte(id, {texte: "", supprime: true});   // sinon : rien n'est modifié
+    }
   });
 }
 

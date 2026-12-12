@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <title>Visites — Irlande du Nord</title>
-<link rel="stylesheet" href="css/style.css?v=54">
+<link rel="stylesheet" href="css/style.css?v=55">
 <style>
   body.visites{background:#0C0C0C;}
   /* Menu : mêmes liens, posés sur l'image, alignés à droite */
@@ -152,7 +152,7 @@ const TEXTES = {
 };
 const MOBILE = window.matchMedia("(max-width:900px) and (orientation:portrait)");   // même seuil que la mise en page téléphone
 const CHAMPS_TEXTE = [
-  {cle:"texte", label:"Texte (Entrée = nouvelle ligne)", type:"long", requis:true}
+  {cle:"texte", label:"Texte (Entrée = nouvelle ligne)", type:"long", requis:false}
 ];
 const CHAMPS = [
   {cle:"nom", label:"Nom du site / de l'activité", type:"texte", requis:true},
@@ -199,6 +199,7 @@ const txt = id => {
   return (d && typeof d === "object" && typeof d.texte === "string" && d.texte.trim()) ? d.texte : TEXTES[id].texte;
 };
 const cle = () => MOBILE.matches ? "m" : "d";
+const supprime = id => !!(textes && textes[id] && typeof textes[id] === "object" && textes[id].supprime);   // texte supprimé : plus affiché
 // Position d'un texte (celle enregistrée pour cet appareil, sinon celle d'origine)
 const pos = id => {
   const o = TEXTES[id][cle()], d = textes && textes[id] && textes[id]["p" + cle()];
@@ -231,7 +232,7 @@ function afficher(){
   const edit = peutModifier();
   const liste = cartes();
   const modifT = edit || peutDeplacer();
-  document.getElementById("textes").innerHTML = Object.keys(TEXTES).map(id => {
+  document.getElementById("textes").innerHTML = Object.keys(TEXTES).filter(id => !supprime(id)).map(id => {
     const t = TEXTES[id], p = pos(id);
     return '<' + t.tag + ' class="txt ' + t.cls + (edit ? ' modif' : '') + (peutDeplacer() ? ' deplace' : '') + '" style="--x:' + p.x + '; --y:' + p.y + '; --s:' + p.s + '"' +
       (modifT ? ' data-id="' + id + '" title="' + (peutDeplacer() ? 'Déplacer ce texte' : 'Modifier ce texte') + '"' : '') + '>' + nl(txt(id)) + '</' + t.tag + '>';
@@ -277,12 +278,16 @@ async function ecrirePos(id, p){
     statutTemp = "Enregistrement impossible : réessaie dans un instant."; afficher();
   }
 }
+const CONFIRM_VIDE = "Aucun texte saisi, voulez-vous supprimer ce cadre ?";
 function ouvrirTexte(id){
   C.ouvrirFormulaire({
     titre: "Modifier le texte",
     champs: CHAMPS_TEXTE,
     valeurs: {texte: txt(id)},
-    onValider: v => ecrireTexte(id, {texte: v.texte})
+    onValider: v => {
+      if (v.texte.trim() !== "") return ecrireTexte(id, {texte: v.texte});
+      if (window.confirm(CONFIRM_VIDE)) return ecrireTexte(id, {texte: "", supprime: true});   // sinon : rien n'est modifié
+    }
   });
 }
 

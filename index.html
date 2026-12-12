@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <title>Irlande du Nord — Notre voyage</title>
-<link rel="stylesheet" href="css/style.css?v=49">
+<link rel="stylesheet" href="css/style.css?v=55">
 <style>
   body.accueil{background:#0B0B0B;}
   /* Menu : mêmes liens, posés sur l'image, alignés à droite */
@@ -136,7 +136,7 @@ const place = t => MOBILE.matches ? t.m : t.d;
 const ORIGINE = {};
 TITRES.concat(ETIQUETTES).forEach(t => { ORIGINE[t.id] = {texte: t.texte}; });
 const CHAMPS_TEXTE = [
-  {cle:"texte", label:"Texte (Entrée = nouvelle ligne)", type:"long", requis:true}
+  {cle:"texte", label:"Texte (Entrée = nouvelle ligne)", type:"long", requis:false}
 ];
 
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
@@ -150,6 +150,7 @@ let statutTemp = "";
 
 const peutModifier = () => mode === "partage" && editeur && !!C;
 const bloc = id => Object.assign({}, ORIGINE[id], (donnees && donnees[id] && typeof donnees[id] === "object") ? donnees[id] : {});
+const vu = id => !bloc(id).supprime;   // texte supprimé : il n'est plus affiché
 const attrs = (id, edit) => edit ? ' data-act="edit" data-id="' + id + '" title="Modifier ce texte"' : '';
 const cls = edit => edit ? ' modif' : '';
 
@@ -164,9 +165,9 @@ function afficher(){
   const st = t => { const p = place(t); return ' style="--x:' + p.x + '; --y:' + p.y + '; --s:' + p.s + '"'; };
   const t = id => TITRES.find(x => x.id === id);
   document.getElementById("hero-textes").innerHTML =
-    '<h1 class="t-ancre t-titre' + cls(edit) + '"' + st(t("t_titre")) + attrs("t_titre", edit) + '>' + nl(bloc("t_titre").texte) + '</h1>' +
-    '<p class="t-ancre t-dates' + cls(edit) + '"' + st(t("t_dates")) + attrs("t_dates", edit) + '>' + nl(bloc("t_dates").texte) + '</p>' +
-    '<div class="etiquettes">' + ETIQUETTES.map(l =>
+    (vu("t_titre") ? '<h1 class="t-ancre t-titre' + cls(edit) + '"' + st(t("t_titre")) + attrs("t_titre", edit) + '>' + nl(bloc("t_titre").texte) + '</h1>' : '') +
+    (vu("t_dates") ? '<p class="t-ancre t-dates' + cls(edit) + '"' + st(t("t_dates")) + attrs("t_dates", edit) + '>' + nl(bloc("t_dates").texte) + '</p>' : '') +
+    '<div class="etiquettes">' + ETIQUETTES.filter(l => vu(l.id)).map(l =>
       '<span class="etq ' + l.cls + cls(edit) + '"' + st(l) + attrs(l.id, edit) + '>' + nl(bloc(l.id).texte) + '</span>'
     ).join("") + '</div>';
   majStatut();
@@ -183,12 +184,16 @@ async function ecrire(id, valeur){
   }
 }
 
+const CONFIRM_VIDE = "Aucun texte saisi, voulez-vous supprimer ce cadre ?";
 function ouvrir(id){
   C.ouvrirFormulaire({
     titre: "Modifier le texte",
     champs: CHAMPS_TEXTE,
     valeurs: bloc(id),
-    onValider: v => ecrire(id, {texte: v.texte})
+    onValider: v => {
+      if (v.texte.trim() !== "") return ecrire(id, {texte: v.texte});
+      if (window.confirm(CONFIRM_VIDE)) return ecrire(id, {texte: "", supprime: true});   // sinon : rien n'est modifié
+    }
   });
 }
 

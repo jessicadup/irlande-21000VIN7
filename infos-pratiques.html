@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <title>Infos pratiques — Irlande du Nord</title>
-<link rel="stylesheet" href="css/style.css?v=52">
+<link rel="stylesheet" href="css/style.css?v=55">
 <style>
   body.infos{background:#0C0C0C;}
   /* Menu : mêmes liens, posés sur l'image, alignés à droite */
@@ -20,6 +20,10 @@
   /* Mode « Modifier » : les textes modifiables sont cerclés en pointillé */
   .modif{cursor:pointer; outline:1px dashed var(--amber); outline-offset:3px;}
   .modif:hover{background:rgba(224,164,88,0.18);}
+  /* Texte vidé : invisible en lecture ; en mode « Modifier », une petite zone cerclée reste cliquable pour le remplir à nouveau */
+  .page-lede:empty, .card h3:empty, .card .meta:empty, .card p:empty{display:none;}
+  .modif:empty, .card .modif:empty{display:block; min-height:1.2em; min-width:4em;}
+  #lede[hidden]{display:none;}
 
   /* Page figée : le fond et le menu ne bougent pas, seul le cadre du centre défile.
      --u = 1 unité de l'image (1376 px de large sur ordinateur, 768 px sur téléphone). Le titre est dessiné dans l'image. */
@@ -143,8 +147,6 @@ const CARTES = [
    lien:{href:"https://www.service-public.gouv.fr/particuliers/vosdroits/F21091", texte:"→ Démarche officielle de renouvellement de passeport", rel:""}},
   {k:"assurance", titre:"Assurance voyage / santé", meta:"À prévoir",
    p:["La Carte européenne d'assurance maladie (CEAM) ne couvre pas le Royaume-Uni depuis le Brexit. Une assurance voyage (souvent incluse avec certaines cartes bancaires) est recommandée."]},
-  {k:"vaccins", titre:"Vaccins", meta:"Aucun vaccin obligatoire",
-   p:["Pas de vaccination spécifique exigée pour se rendre au Royaume-Uni. Il est conseillé, comme pour tout voyage, de vérifier que les vaccins habituels (calendrier vaccinal français) sont à jour, notamment pour les enfants."]},
   {k:"monnaie", titre:"Monnaie", meta:"Livre sterling (GBP)",
    p:["L'Irlande du Nord utilise la **livre sterling (£)**, et non l'euro — contrairement à la République d'Irlande voisine. Euros à Dublin, livres sterling en Irlande du Nord (carburant, parkings, restaurants). Les cartes bancaires françaises fonctionnent normalement (vérifier les frais de change/retrait à l'étranger auprès de votre banque)."]},
   {k:"conduite", titre:"Conduite", meta:"",
@@ -177,7 +179,8 @@ let statutTemp = "";
 
 const peutModifier = () => mode === "partage" && editeur && !!C;
 const bloc = id => Object.assign({}, ORIGINE[id], (donnees && donnees[id] && typeof donnees[id] === "object") ? donnees[id] : {});
-const txt = id => { const t = bloc(id).texte; return (typeof t === "string" && t.trim()) ? t : ORIGINE[id].texte; };
+const txt = id => { const t = bloc(id).texte; return (typeof t === "string") ? t : ORIGINE[id].texte; };   // un texte vidé reste vide
+const carteSupprimee = k => !!(donnees && donnees["i_" + k + "_carte"] && donnees["i_" + k + "_carte"].supprime);
 const mod = (id, edit) => edit ? ' modif" data-act="edit" data-id="' + id + '" title="Modifier ce texte' : '';
 
 function majStatut(){
@@ -193,7 +196,8 @@ function afficher(){
   if (edit){ lede.dataset.act = "edit"; lede.dataset.id = "i_lede"; lede.title = "Modifier ce texte"; }
   else { delete lede.dataset.act; delete lede.dataset.id; lede.removeAttribute("title"); }
   lede.innerHTML = riche(txt("i_lede"));
-  document.getElementById("cartes").innerHTML = CARTES.map(c => {
+  lede.hidden = !!bloc("i_lede").supprime;
+  document.getElementById("cartes").innerHTML = CARTES.filter(c => !carteSupprimee(c.k)).map(c => {
     const id = n => "i_" + c.k + "_" + n;
     return '<div class="card">' +
       '<h3 class="' + mod(id("titre"), edit) + '">' + esc(txt(id("titre"))) + '</h3>' +
@@ -208,24 +212,39 @@ function afficher(){
   majStatut();
 }
 
-async function ecrire(id, valeur){
-  const avant = donnees ? donnees[id] : undefined;
-  donnees = Object.assign({}, donnees || {}); donnees[id] = valeur;
+async function ecrireMulti(patch){
+  const avant = donnees;
+  donnees = Object.assign({}, donnees || {}, patch);
   afficher();
-  try{ await P.fusionner("accueil", {[id]: valeur}); statutTemp = ""; majStatut(); }
+  try{ await P.fusionner("accueil", patch); statutTemp = ""; majStatut(); }
   catch(err){
-    if (avant === undefined) delete donnees[id]; else donnees[id] = avant;
+    donnees = avant;
     statutTemp = "Enregistrement impossible : réessaie dans un instant."; afficher();
   }
+}
+const ecrire = (id, valeur) => ecrireMulti({[id]: valeur});
+
+const CONFIRM_VIDE = "Aucun texte saisi, voulez-vous supprimer ce cadre ?";
+// Texte vidé : si c'est le dernier texte de sa carte (ou le sous-titre), on demande avant de supprimer le cadre ; « Annuler » = rien n'est modifié
+function valider(id, texte){
+  if (texte.trim() !== "") return ecrire(id, {texte: texte});
+  const m = /^i_([a-z]+)_(titre|meta|p\d+)$/.exec(id);
+  if (!m){
+    if (window.confirm(CONFIRM_VIDE)) return ecrire(id, {texte: "", supprime: true});
+    return;
+  }
+  const reste = Object.keys(ORIGINE).some(x => x !== id && x.indexOf("i_" + m[1] + "_") === 0 && txt(x).trim() !== "");
+  if (reste) return ecrire(id, {texte: ""});
+  if (window.confirm(CONFIRM_VIDE)) return ecrireMulti({[id]: {texte: ""}, ["i_" + m[1] + "_carte"]: {supprime: true}});
 }
 
 function ouvrir(id){
   const court = /_(titre|meta)$/.test(id);
   C.ouvrirFormulaire({
     titre: "Modifier le texte",
-    champs: [{cle:"texte", label: court ? "Texte" : "Texte (Entrée = nouvelle ligne)", type: court ? "texte" : "long", requis:true}],
+    champs: [{cle:"texte", label: court ? "Texte" : "Texte (Entrée = nouvelle ligne)", type: court ? "texte" : "long", requis:false}],
     valeurs: {texte: txt(id)},
-    onValider: v => ecrire(id, {texte: v.texte})
+    onValider: v => valider(id, v.texte)
   });
 }
 
