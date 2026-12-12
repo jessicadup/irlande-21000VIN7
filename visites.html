@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <title>Visites — Irlande du Nord</title>
-<link rel="stylesheet" href="css/style.css?v=51">
+<link rel="stylesheet" href="css/style.css?v=54">
 <style>
   body.visites{background:#0C0C0C;}
   /* Menu : mêmes liens, posés sur l'image, alignés à droite */
@@ -30,7 +30,7 @@
   .scene{position:fixed; inset:0; container-type:size; overflow:hidden;}
   .toile, .defile, .cadre-mep{--u:min(0.07267cqw, 0.13021cqh); --ox:calc(50cqw - 688 * var(--u));}
   .toile{position:absolute; z-index:1; top:0; left:50%; transform:translateX(-50%); width:calc(1376 * var(--u)); height:calc(768 * var(--u));
-    background:url("fond-visites.jpg?v=32") 0 0 / 100% 100% no-repeat;
+    background:url("fond-visites.jpg?v=54") 0 0 / 100% 100% no-repeat;
     -webkit-mask-image:linear-gradient(to bottom, #000 96%, transparent); mask-image:linear-gradient(to bottom, #000 96%, transparent);}
   /* fenêtre plus large que l'image : bords fondus à gauche et à droite */
   .scene.etroit .toile{-webkit-mask-image:linear-gradient(to right, transparent, #000 5%, #000 95%, transparent), linear-gradient(to bottom, #000 96%, transparent);
@@ -73,11 +73,11 @@
 
   @media (max-width:900px) and (orientation:portrait){
     .toile, .defile, .cadre-mep{--u:0.13021cqw; --ox:0px;}
-    .toile{left:0; transform:none; width:100%; height:calc(470 * var(--u)); background-image:url("fond-visites-m-haut.webp?v=32");
+    .toile{left:0; transform:none; width:100%; height:calc(470 * var(--u)); background-image:url("fond-visites-m-haut.webp?v=54");
       -webkit-mask-image:none; mask-image:none;}
     .scene.etroit .toile{-webkit-mask-image:none; mask-image:none;}
     .scene::after{content:""; position:absolute; z-index:0; left:0; right:0; bottom:0; height:calc(366 * 0.13021cqw); pointer-events:none;
-      background:url("fond-visites-m-bas.webp?v=32") center bottom / 100% 100% no-repeat;}
+      background:url("fond-visites-m-bas.webp?v=54") center bottom / 100% 100% no-repeat;}
     .defile, .cadre-mep{top:calc(470 * var(--u)); height:auto; bottom:calc(322 * var(--u)); left:0; right:0; transform:none; width:auto; min-width:0;}
     .defile{padding:0 16px;}
     .t-sous{white-space:normal; width:calc(365 * var(--u));}
@@ -148,8 +148,7 @@ const ORIGINE = [
 const TEXTES = {
   v_titre:   {tag:"h1", cls:"t-titre g",   d:{x:385,  y:160, s:52}, m:{x:345, y:178, s:54}, texte:"Nos Visites"},
   v_sous:    {tag:"p",  cls:"t-sous g",    d:{x:385,  y:217, s:27}, m:{x:345, y:252, s:27}, texte:"Découvrez les incontournables de notre voyage"},
-  v_nord:    {tag:"span", cls:"t-creme c",  d:{x:1089, y:157, s:19}, m:{x:699, y:352, s:22}, texte:"N"},
-  v_titanic: {tag:"span", cls:"t-script c", d:{x:122,  y:236, s:26}, m:{x:98,  y:256, s:22}, texte:"Titanic Belfast"}
+  v_nord:    {tag:"span", cls:"t-creme c",  d:{x:1089, y:157, s:19}, m:{x:699, y:352, s:22}, texte:"N"}
 };
 const MOBILE = window.matchMedia("(max-width:900px) and (orientation:portrait)");   // même seuil que la mise en page téléphone
 const CHAMPS_TEXTE = [
