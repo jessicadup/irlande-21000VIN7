@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <title>Infos pratiques — Irlande du Nord</title>
-<link rel="stylesheet" href="css/style.css?v=47">
+<link rel="stylesheet" href="css/style.css?v=52">
 <style>
   body.infos{background:#0C0C0C;}
   /* Menu : mêmes liens, posés sur l'image, alignés à droite */
@@ -17,6 +17,9 @@
   /* Cartes à fond transparent (voile léger), comme les autres pages illustrées */
   body.infos .card{background:rgba(20,24,28,0.38); border-color:rgba(139,154,150,0.28);}
   .grid .card{margin-top:0;}
+  /* Mode « Modifier » : les textes modifiables sont cerclés en pointillé */
+  .modif{cursor:pointer; outline:1px dashed var(--amber); outline-offset:3px;}
+  .modif:hover{background:rgba(224,164,88,0.18);}
 
   /* Page figée : le fond et le menu ne bougent pas, seul le cadre du centre défile.
      --u = 1 unité de l'image (1376 px de large sur ordinateur, 768 px sur téléphone). Le titre est dessiné dans l'image. */
@@ -81,88 +84,8 @@
   <div class="defile" id="defile">
     <div class="colonne">
       <h1 class="sr">Infos pratiques</h1>
-      <p class="page-lede">L'Irlande du Nord fait partie du Royaume-Uni : quelques points à anticiper, différents d'un voyage dans l'UE.</p>
-
-      <div class="grid grid-2">
-    <div class="card">
-      <h3>ETA — Autorisation de voyage électronique</h3>
-      <div class="meta">Obligatoire pour tout le monde, y compris les enfants</div>
-      <p style="margin:0;">
-        Depuis le <strong>25 février 2026</strong>, le Royaume-Uni exige une <strong>ETA (Electronic Travel Authorisation)</strong> pour tous les ressortissants français, sans exception d'âge — bébés et enfants compris. C'est individuel : une demande par personne.
-      </p>
-      <p style="margin-top:12px; color:var(--stone); font-size:0.88rem;">
-        Prix : environ 23€ (£20) par personne, soit ~<strong>184€ pour les 8 voyageurs</strong>. Délai d'obtention : 2-3 jours. À demander via l'appli officielle « UK ETA » ou sur gov.uk — se méfier des sites tiers qui la surfacturent. Valable plusieurs entrées, mais devient caduque si le passeport est renouvelé entretemps : à demander une fois les nouveaux passeports en main.
-      </p>
-      <p style="margin-top:12px;"><a href="https://www.gov.uk/guidance/apply-for-an-electronic-travel-authorisation-eta" target="_blank">→ Démarche officielle ETA</a></p>
-    </div>
-
-    <div class="card">
-      <h3>Passeport</h3>
-      <div class="meta">Obligatoire pour tout le monde</div>
-      <p style="margin:0;">
-        Depuis le 1er octobre 2021, la carte nationale d'identité française n'est plus acceptée par les autorités britanniques.
-        Un <strong>passeport en cours de validité</strong> est obligatoire pour chaque voyageur, y compris les enfants (passeport individuel, même pour un bébé).
-      </p>
-      <p style="margin-top:12px; color:var(--stone); font-size:0.88rem;">
-        Thib et Jess : demande de renouvellement lancée, passeports à récupérer. Tony et Aude, et David : vérifier les dates d'expiration et lancer le renouvellement si besoin (compter plusieurs semaines).
-      </p>
-      <p style="margin-top:12px;"><a href="https://www.service-public.gouv.fr/particuliers/vosdroits/F21091" target="_blank">→ Démarche officielle de renouvellement de passeport</a></p>
-    </div>
-
-    <div class="card">
-      <h3>Assurance voyage / santé</h3>
-      <div class="meta">À prévoir</div>
-      <p style="margin:0;">
-        La Carte européenne d'assurance maladie (CEAM) ne couvre pas le Royaume-Uni depuis le Brexit. Une assurance voyage (souvent incluse avec certaines cartes bancaires) est recommandée.
-      </p>
-    </div>
-
-    <div class="card">
-      <h3>Vaccins</h3>
-      <div class="meta">Aucun vaccin obligatoire</div>
-      <p style="margin:0;">
-        Pas de vaccination spécifique exigée pour se rendre au Royaume-Uni. Il est conseillé, comme pour tout voyage, de vérifier que les vaccins habituels (calendrier vaccinal français) sont à jour, notamment pour les enfants.
-      </p>
-    </div>
-
-    <div class="card">
-      <h3>Monnaie</h3>
-      <div class="meta">Livre sterling (GBP)</div>
-      <p style="margin:0;">
-        L'Irlande du Nord utilise la <strong>livre sterling (£)</strong>, et non l'euro — contrairement à la République d'Irlande voisine. Euros à Dublin, livres sterling en Irlande du Nord (carburant, parkings, restaurants).
-        Les cartes bancaires françaises fonctionnent normalement (vérifier les frais de change/retrait à l'étranger auprès de votre banque).
-      </p>
-    </div>
-
-    <div class="card">
-      <h3>Conduite</h3>
-      <p style="margin:0;">
-        À gauche, partout sur l'île, volant à droite. Aux ronds-points, priorité aux véhicules déjà engagés. Le permis français est valable. Prévoir la carte plastique : certains loueurs refusent le permis numérique.
-      </p>
-      <p style="margin-top:12px;"><a href="https://www.ireland.com/en-us/home/plan-your-trip/travel/driving-in-ireland/" target="_blank" rel="noopener">→ Guide officiel de la conduite en Irlande</a></p>
-    </div>
-
-    <div class="card">
-      <h3>Vitesse</h3>
-      <p style="margin:0;">
-        En Irlande du Nord, les panneaux sont en <strong>mph</strong> : 30 mph (≈ 48 km/h) en ville, 60 mph (≈ 97 km/h) hors agglomération, 70 mph (≈ 113 km/h) sur autoroute. En République d'Irlande (le 11 avril à l'arrivée, puis les 15 et 16 avril à Dublin), ils sont en <strong>km/h</strong> : 50 en ville, 80 ou 100 sur route, 120 sur autoroute. La frontière est ouverte, sans contrôle : seuls les panneaux changent.
-      </p>
-    </div>
-
-    <div class="card">
-      <h3>Voitures de location et frontière</h3>
-      <p style="margin:0;">
-        Les voitures sont louées à Dublin et vont jusqu'à Belfast. Prévenir le loueur et vérifier que l'assurance couvre l'Irlande du Nord. Exemple chez Enterprise : pas de supplément pour l'Irlande du Nord, mais il faut le signaler à l'avance. À confirmer chez le loueur choisi.
-      </p>
-    </div>
-
-    <div class="card">
-      <h3>Prises électriques</h3>
-      <p style="margin:0;">
-        Type G (trois fiches rectangulaires), 230 V, en Irlande du Nord comme en République d'Irlande. Les prises françaises ne rentrent pas : prévoir des adaptateurs pour chaque famille.
-      </p>
-    </div>
-      </div>
+      <p class="page-lede" id="lede"></p>
+      <div class="grid grid-2" id="cartes"></div>
     </div>
 
     <div class="columns-divider"></div>
@@ -204,6 +127,134 @@ window.addEventListener("wheel", e => {
   if (defile.contains(e.target) || rail.contains(e.target) || e.ctrlKey) return;
   defile.scrollTop += e.deltaY;
 }, {passive:true});
+</script>
+
+<script>
+// Textes d'origine (modifiables sur le site : les modifications de la base les remplacent). **mot** = gras.
+const LEDE = "L'Irlande du Nord fait partie du Royaume-Uni : quelques points à anticiper, différents d'un voyage dans l'UE.";
+const CARTES = [
+  {k:"eta", titre:"ETA — Autorisation de voyage électronique", meta:"Obligatoire pour tout le monde, y compris les enfants",
+   p:["Depuis le **25 février 2026**, le Royaume-Uni exige une **ETA (Electronic Travel Authorisation)** pour tous les ressortissants français, sans exception d'âge — bébés et enfants compris. C'est individuel : une demande par personne.",
+      "Prix : environ 23€ (£20) par personne, soit ~**184€ pour les 8 voyageurs**. Délai d'obtention : 2-3 jours. À demander via l'appli officielle « UK ETA » ou sur gov.uk — se méfier des sites tiers qui la surfacturent. Valable plusieurs entrées, mais devient caduque si le passeport est renouvelé entretemps : à demander une fois les nouveaux passeports en main."],
+   lien:{href:"https://www.gov.uk/guidance/apply-for-an-electronic-travel-authorisation-eta", texte:"→ Démarche officielle ETA", rel:""}},
+  {k:"passeport", titre:"Passeport", meta:"Obligatoire pour tout le monde",
+   p:["Depuis le 1er octobre 2021, la carte nationale d'identité française n'est plus acceptée par les autorités britanniques. Un **passeport en cours de validité** est obligatoire pour chaque voyageur, y compris les enfants (passeport individuel, même pour un bébé).",
+      "Thib et Jess : demande de renouvellement lancée, passeports à récupérer. Tony et Aude, et David : vérifier les dates d'expiration et lancer le renouvellement si besoin (compter plusieurs semaines)."],
+   lien:{href:"https://www.service-public.gouv.fr/particuliers/vosdroits/F21091", texte:"→ Démarche officielle de renouvellement de passeport", rel:""}},
+  {k:"assurance", titre:"Assurance voyage / santé", meta:"À prévoir",
+   p:["La Carte européenne d'assurance maladie (CEAM) ne couvre pas le Royaume-Uni depuis le Brexit. Une assurance voyage (souvent incluse avec certaines cartes bancaires) est recommandée."]},
+  {k:"vaccins", titre:"Vaccins", meta:"Aucun vaccin obligatoire",
+   p:["Pas de vaccination spécifique exigée pour se rendre au Royaume-Uni. Il est conseillé, comme pour tout voyage, de vérifier que les vaccins habituels (calendrier vaccinal français) sont à jour, notamment pour les enfants."]},
+  {k:"monnaie", titre:"Monnaie", meta:"Livre sterling (GBP)",
+   p:["L'Irlande du Nord utilise la **livre sterling (£)**, et non l'euro — contrairement à la République d'Irlande voisine. Euros à Dublin, livres sterling en Irlande du Nord (carburant, parkings, restaurants). Les cartes bancaires françaises fonctionnent normalement (vérifier les frais de change/retrait à l'étranger auprès de votre banque)."]},
+  {k:"conduite", titre:"Conduite", meta:"",
+   p:["À gauche, partout sur l'île, volant à droite. Aux ronds-points, priorité aux véhicules déjà engagés. Le permis français est valable. Prévoir la carte plastique : certains loueurs refusent le permis numérique."],
+   lien:{href:"https://www.ireland.com/en-us/home/plan-your-trip/travel/driving-in-ireland/", texte:"→ Guide officiel de la conduite en Irlande", rel:" rel=\"noopener\""}},
+  {k:"vitesse", titre:"Vitesse", meta:"",
+   p:["En Irlande du Nord, les panneaux sont en **mph** : 30 mph (≈ 48 km/h) en ville, 60 mph (≈ 97 km/h) hors agglomération, 70 mph (≈ 113 km/h) sur autoroute. En République d'Irlande (le 11 avril à l'arrivée, puis les 15 et 16 avril à Dublin), ils sont en **km/h** : 50 en ville, 80 ou 100 sur route, 120 sur autoroute. La frontière est ouverte, sans contrôle : seuls les panneaux changent."]},
+  {k:"voitures", titre:"Voitures de location et frontière", meta:"",
+   p:["Les voitures sont louées à Dublin et vont jusqu'à Belfast. Prévenir le loueur et vérifier que l'assurance couvre l'Irlande du Nord. Exemple chez Enterprise : pas de supplément pour l'Irlande du Nord, mais il faut le signaler à l'avance. À confirmer chez le loueur choisi."]},
+  {k:"prises", titre:"Prises électriques", meta:"",
+   p:["Type G (trois fiches rectangulaires), 230 V, en Irlande du Nord comme en République d'Irlande. Les prises françaises ne rentrent pas : prévoir des adaptateurs pour chaque famille."]}
+];
+// Identifiants des textes (enregistrés dans le document « accueil », préfixe i_)
+const ORIGINE = {i_lede: {texte: LEDE}};
+CARTES.forEach(c => {
+  ORIGINE["i_" + c.k + "_titre"] = {texte: c.titre};
+  if (c.meta) ORIGINE["i_" + c.k + "_meta"] = {texte: c.meta};
+  c.p.forEach((t, i) => { ORIGINE["i_" + c.k + "_p" + (i + 1)] = {texte: t}; });
+});
+
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+// Texte saisi : échappé, puis lignes vides = paragraphes, **mot** = gras
+const riche = s => esc(s).replace(/\n\n+/g, "<br><br>").replace(/\n/g, "<br>").replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+
+let P = null, C = null;   // modules partage.js et cartes.js, une fois chargés
+let mode = "local";       // "local" = textes d'origine | "partage" = base en ligne
+let editeur = false;      // code familial saisi ?
+let donnees = null;       // modifications venant de la base
+let statutTemp = "";
+
+const peutModifier = () => mode === "partage" && editeur && !!C;
+const bloc = id => Object.assign({}, ORIGINE[id], (donnees && donnees[id] && typeof donnees[id] === "object") ? donnees[id] : {});
+const txt = id => { const t = bloc(id).texte; return (typeof t === "string" && t.trim()) ? t : ORIGINE[id].texte; };
+const mod = (id, edit) => edit ? ' modif" data-act="edit" data-id="' + id + '" title="Modifier ce texte' : '';
+
+function majStatut(){
+  if (!statutTemp) return;
+  const m = statutTemp; statutTemp = "";
+  if (P && P.avertir) P.avertir(m);
+}
+
+function afficher(){
+  const edit = peutModifier();
+  const lede = document.getElementById("lede");
+  lede.className = "page-lede" + (edit ? " modif" : "");
+  if (edit){ lede.dataset.act = "edit"; lede.dataset.id = "i_lede"; lede.title = "Modifier ce texte"; }
+  else { delete lede.dataset.act; delete lede.dataset.id; lede.removeAttribute("title"); }
+  lede.innerHTML = riche(txt("i_lede"));
+  document.getElementById("cartes").innerHTML = CARTES.map(c => {
+    const id = n => "i_" + c.k + "_" + n;
+    return '<div class="card">' +
+      '<h3 class="' + mod(id("titre"), edit) + '">' + esc(txt(id("titre"))) + '</h3>' +
+      (c.meta ? '<div class="meta' + mod(id("meta"), edit) + '">' + esc(txt(id("meta"))) + '</div>' : '') +
+      c.p.map((t, i) => i === 0
+        ? '<p class="' + mod(id("p1"), edit) + '" style="margin:0;">' + riche(txt(id("p1"))) + '</p>'
+        : '<p class="' + mod(id("p" + (i + 1)), edit) + '" style="margin-top:12px; color:var(--stone); font-size:0.88rem;">' + riche(txt(id("p" + (i + 1)))) + '</p>'
+      ).join("") +
+      (c.lien ? '<p style="margin-top:12px;"><a href="' + c.lien.href + '" target="_blank"' + c.lien.rel + '>' + c.lien.texte + '</a></p>' : '') +
+    '</div>';
+  }).join("");
+  majStatut();
+}
+
+async function ecrire(id, valeur){
+  const avant = donnees ? donnees[id] : undefined;
+  donnees = Object.assign({}, donnees || {}); donnees[id] = valeur;
+  afficher();
+  try{ await P.fusionner("accueil", {[id]: valeur}); statutTemp = ""; majStatut(); }
+  catch(err){
+    if (avant === undefined) delete donnees[id]; else donnees[id] = avant;
+    statutTemp = "Enregistrement impossible : réessaie dans un instant."; afficher();
+  }
+}
+
+function ouvrir(id){
+  const court = /_(titre|meta)$/.test(id);
+  C.ouvrirFormulaire({
+    titre: "Modifier le texte",
+    champs: [{cle:"texte", label: court ? "Texte" : "Texte (Entrée = nouvelle ligne)", type: court ? "texte" : "long", requis:true}],
+    valeurs: {texte: txt(id)},
+    onValider: v => ecrire(id, {texte: v.texte})
+  });
+}
+
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("[data-act]");
+  if (!b || !peutModifier() || !ORIGINE[b.dataset.id]) return;
+  if (b.dataset.act === "edit"){ e.preventDefault(); ouvrir(b.dataset.id); }
+});
+
+afficher();
+
+// Connexion à la base en ligne (si elle n'est pas joignable, la page affiche les textes d'origine)
+(async function demarrer(){
+  try{
+    P = await import("./partage.js?v=40");
+    if (!(await P.connecter())) throw new Error("connexion impossible");
+    try{ C = await import("./cartes.js?v=35"); }catch(e){ C = null; }
+    editeur = P.estEditeur();
+    P.installerBarre(ed => { editeur = ed; afficher(); });
+    mode = "partage";
+    P.ecouter("accueil", data => { donnees = data; afficher(); }, err => {
+      mode = "local"; donnees = null;
+      statutTemp = "Textes partagés indisponibles (" + (err && err.code ? err.code : "erreur") + ") : textes d'origine affichés.";
+      afficher();
+    });
+  }catch(e){
+    mode = "local"; afficher();
+  }
+})();
 </script>
 </body>
 </html>
