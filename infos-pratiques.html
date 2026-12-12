@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <title>Infos pratiques — Irlande du Nord</title>
-<link rel="stylesheet" href="css/style.css?v=55">
+<link rel="stylesheet" href="css/style.css?v=56">
 <style>
   body.infos{background:#0C0C0C;}
   /* Menu : mêmes liens, posés sur l'image, alignés à droite */
@@ -14,8 +14,11 @@
   body.infos .nav-wrap{justify-content:flex-end;}
   .sr{position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0;}
 
-  /* Cartes à fond transparent (voile léger), comme les autres pages illustrées */
-  body.infos .card{background:rgba(20,24,28,0.38); border-color:rgba(139,154,150,0.28);}
+  /* Liste : une colonne, un fin trait entre les infos (pas de cadre de carte) */
+  #cartes{display:block;}
+  body.infos .card{background:none; border:0; border-bottom:1px solid rgba(139,154,150,0.28); border-radius:0; padding:18px 0;}
+  body.infos .card:first-child{padding-top:0;}
+  body.infos .card:last-child{border-bottom:0;}
   .grid .card{margin-top:0;}
   /* Mode « Modifier » : les textes modifiables sont cerclés en pointillé */
   .modif{cursor:pointer; outline:1px dashed var(--amber); outline-offset:3px;}
