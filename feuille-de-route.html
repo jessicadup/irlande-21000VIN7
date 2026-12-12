@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <title>Feuille de route — Irlande du Nord</title>
-<link rel="stylesheet" href="css/style.css?v=55">
+<link rel="stylesheet" href="css/style.css?v=57">
 <style>
   .small{color:var(--stone); font-size:0.82rem;}
   .tag.st-areserver{color:var(--amber); border-color:var(--amber);}
@@ -213,9 +213,11 @@ function fusionnerListe(origine, data){
 let P = null, C = null;   // modules partage.js et cartes.js, une fois chargés
 let mode = "local";       // "local" = cartes d'origine | "partage" = base en ligne
 let editeur = false;      // code familial saisi ?
-let donnees = null;       // modifications venant de la base
+// Copie des dernières données reçues, gardée sur l'appareil : la page s'affiche tout de suite à la bonne place (écrite par partage.js)
+const lireCache = id => { try{ const t = localStorage.getItem("irlande_cache_" + id); return t ? JSON.parse(t) : null; }catch(e){ return null; } };
+let donnees = lireCache("feuille");       // modifications venant de la base (copie gardée sur l'appareil)
 let statutTemp = "";
-let textes = null;        // textes du fond, venant de la base (document « accueil »)
+let textes = lireCache("accueil");        // textes du fond, venant de la base (document « accueil »)
 let mep = false;          // code de mise en page saisi ? (déplacer le titre et le cadre)
 
 const cartes = () => fusionnerListe(ORIGINE, donnees);
@@ -475,7 +477,7 @@ afficher();
 // Connexion à la base en ligne (si elle n'est pas joignable, la page affiche les cartes d'origine)
 (async function demarrer(){
   try{
-    P = await import("./partage.js?v=40");
+    P = await import("./partage.js?v=57");
     if (!(await P.connecter())) throw new Error("connexion impossible");
     try{ C = await import("./cartes.js?v=35"); }catch(e){ C = null; }
     editeur = P.estEditeur();

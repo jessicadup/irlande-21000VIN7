@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <title>Suivi des tâches — Irlande du Nord</title>
-<link rel="stylesheet" href="css/style.css?v=53">
+<link rel="stylesheet" href="css/style.css?v=57">
 <style>
   .task-row input:disabled{cursor:not-allowed; opacity:0.55;}
   .btn{font:inherit; cursor:pointer; border-radius:var(--radius); padding:6px 12px; border:1px solid var(--amber); background:transparent; color:var(--amber);}
@@ -81,8 +81,19 @@ function setLocal(d){
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 
 let done = getLocal();   // cases cochées : { <id de tâche>: true/false }
+// Copie des dernières données reçues, gardée sur l'appareil : la page s'affiche tout de suite à la bonne place (écrite par partage.js)
+const lireCache = id => { try{ const t = localStorage.getItem("irlande_cache_" + id); return t ? JSON.parse(t) : null; }catch(e){ return null; } };
 let defs = null;         // tâches modifiées / ajoutées / supprimées, venant de la base : { "t_<id>": {...} ou null }
-let accueilData = null;  // cartes de l'Accueil : leurs titres sont les noms des familles
+let accueilData = lireCache("accueil");  // cartes de l'Accueil : leurs titres sont les noms des familles
+// Départ avec la copie gardée sur l'appareil
+const copieSuivi = lireCache("suivi");
+if (copieSuivi){
+  defs = {};
+  Object.keys(copieSuivi).forEach(k => {
+    if (k.slice(0, 2) === "t_") defs[k] = copieSuivi[k];
+    else if (typeof copieSuivi[k] === "boolean") done[k] = copieSuivi[k];
+  });
+}
 let P = null, C = null;  // modules partage.js et cartes.js, une fois chargés
 let mode = "local";      // "local" = cet appareil seulement | "partage" = base en ligne
 let editeur = false;     // code familial saisi ?
@@ -196,7 +207,7 @@ render();
 // Connexion à la base en ligne (si elle n'est pas joignable, la page marche comme avant, sur cet appareil)
 (async function demarrer(){
   try{
-    P = await import("./partage.js?v=40");
+    P = await import("./partage.js?v=57");
     if (!(await P.connecter())) throw new Error("connexion impossible");
     try{ C = await import("./cartes.js?v=35"); }catch(e){ C = null; }
     editeur = P.estEditeur();

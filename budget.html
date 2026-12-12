@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <title>Budget — Irlande du Nord</title>
-<link rel="stylesheet" href="css/style.css?v=47">
+<link rel="stylesheet" href="css/style.css?v=57">
 <style>
   .table-wrap{overflow-x:auto;}
   .table-wrap table{min-width:780px;}
@@ -159,9 +159,11 @@ let mode = "local";      // "local" = valeurs du site | "partage" = base en lign
 let editeur = false;     // code familial saisi ?
 let statutTemp = "";     // message ponctuel (erreur d'enregistrement…)
 let renduEnAttente = false;
-let budgetData = null;   // tarifs saisis sur le site (document « budget »)
-let accueilData = null;  // cartes de l'Accueil (document « accueil ») : leurs titres sont les noms des familles
-let logData = null;      // cartes de la page Logements (document « logements »)
+// Copie des dernières données reçues, gardée sur l'appareil : la page s'affiche tout de suite à la bonne place (écrite par partage.js)
+const lireCache = id => { try{ const t = localStorage.getItem("irlande_cache_" + id); return t ? JSON.parse(t) : null; }catch(e){ return null; } };
+let budgetData = lireCache("budget");   // tarifs saisis sur le site (document « budget »)
+let accueilData = lireCache("accueil");  // cartes de l'Accueil (document « accueil ») : leurs titres sont les noms des familles
+let logData = lireCache("logements");      // cartes de la page Logements (document « logements »)
 const LOG_LIGNES = {logement_belfast:"belfast", logement_dublin:"dublin"};
 
 const NOMS_DEFAUT = ["Famille N°1", "Famille N°2", "Famille N°3"];
@@ -420,12 +422,13 @@ document.addEventListener("focusout", () => {
   setTimeout(() => { if (renduEnAttente && !enSaisie()){ renduEnAttente = false; afficher(); } }, 0);
 });
 
+recalculer();   // départ avec la copie gardée sur l'appareil
 afficher();
 
 // Connexion à la base en ligne (si elle n'est pas joignable, la page affiche les valeurs d'origine)
 (async function demarrer(){
   try{
-    P = await import("./partage.js?v=40");
+    P = await import("./partage.js?v=57");
     if (!(await P.connecter())) throw new Error("connexion impossible");
     editeur = P.estEditeur();
     P.installerBarre(ed => { editeur = ed; afficher(); });

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <title>Infos pratiques — Irlande du Nord</title>
-<link rel="stylesheet" href="css/style.css?v=56">
+<link rel="stylesheet" href="css/style.css?v=57">
 <style>
   body.infos{background:#0C0C0C;}
   /* Menu : mêmes liens, posés sur l'image, alignés à droite */
@@ -177,7 +177,9 @@ const riche = s => esc(s).replace(/\n\n+/g, "<br><br>").replace(/\n/g, "<br>").r
 let P = null, C = null;   // modules partage.js et cartes.js, une fois chargés
 let mode = "local";       // "local" = textes d'origine | "partage" = base en ligne
 let editeur = false;      // code familial saisi ?
-let donnees = null;       // modifications venant de la base
+// Copie des dernières données reçues, gardée sur l'appareil : la page s'affiche tout de suite à la bonne place (écrite par partage.js)
+const lireCache = id => { try{ const t = localStorage.getItem("irlande_cache_" + id); return t ? JSON.parse(t) : null; }catch(e){ return null; } };
+let donnees = lireCache("accueil");       // modifications venant de la base (copie gardée sur l'appareil en attendant la base)
 let statutTemp = "";
 
 const peutModifier = () => mode === "partage" && editeur && !!C;
@@ -262,7 +264,7 @@ afficher();
 // Connexion à la base en ligne (si elle n'est pas joignable, la page affiche les textes d'origine)
 (async function demarrer(){
   try{
-    P = await import("./partage.js?v=40");
+    P = await import("./partage.js?v=57");
     if (!(await P.connecter())) throw new Error("connexion impossible");
     try{ C = await import("./cartes.js?v=35"); }catch(e){ C = null; }
     editeur = P.estEditeur();
