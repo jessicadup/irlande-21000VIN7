@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <title>Visites — Irlande du Nord</title>
-<link rel="stylesheet" href="css/style.css?v=47">
+<link rel="stylesheet" href="css/style.css?v=51">
 <style>
   body.visites{background:#0C0C0C;}
   /* Menu : mêmes liens, posés sur l'image, alignés à droite */
@@ -142,9 +142,7 @@ const RESERVATION = {
 const ORIGINE = [
   {id:"titanic", nom:"Titanic Belfast — Activité phare ⭐", lieu:"Titanic Quarter, Belfast", lien:"https://www.titanicbelfast.com",
    duree:"2h30 à 3h avec le SS Nomadic", enfants:"oui", reservation:"conseillee",
-   tarif_adulte:"à partir de £24,95",
-   tarif_enfant:"5-15 ans : dès £11 · moins de 5 ans : gratuit (billet à réserver quand même) · billet famille (2 adultes + 2 enfants) : dès £62",
-   description:"Musée immersif consacré au paquebot, construit sur son ancien chantier naval : 9 galeries, un Shipyard Ride (petit trajet en télécabine intérieure), et la visite du SS Nomadic à quai. Convient bien aux familles ; les enfants sensibles pourraient être marqués par la partie sur le naufrage, traitée avec retenue. Poussettes acceptées.\nPour votre groupe, prévoir environ £162 : un billet famille à £62 pour Thib et Jess, 3 billets adulte à £24,95 pour Tony et Aude, et 1 billet adulte à £24,95 pour David — à affiner à la réservation. Tarifs 2026, à confirmer pour 2027. Horaires avril : généralement 8h50-18h00."}
+   description:"Musée immersif consacré au paquebot, construit sur son ancien chantier naval : 9 galeries, un Shipyard Ride (petit trajet en télécabine intérieure), et la visite du SS Nomadic à quai. Convient bien aux familles ; les enfants sensibles pourraient être marqués par la partie sur le naufrage, traitée avec retenue. Poussettes acceptées.\nHoraires avril : généralement 8h50-18h00."}
 ];
 // Textes posés sur l'image de fond (modifiables sur le site ; enregistrés dans le document « accueil », identifiants v_…)
 const TEXTES = {
@@ -164,8 +162,6 @@ const CHAMPS = [
   {cle:"duree", label:"Durée estimée (ex. 2h30)", type:"texte"},
   {cle:"enfants", label:"Convient aux enfants ?", type:"choix", options:[{v:"a_verifier", l:"À vérifier"}, {v:"oui", l:"Oui"}, {v:"non", l:"Non"}]},
   {cle:"reservation", label:"Réservation", type:"choix", options:[{v:"a_verifier", l:"À vérifier"}, {v:"necessaire", l:"Nécessaire"}, {v:"conseillee", l:"Conseillée"}, {v:"non", l:"Non nécessaire"}]},
-  {cle:"tarif_adulte", label:"Tarif adulte", type:"texte"},
-  {cle:"tarif_enfant", label:"Tarif enfant", type:"texte"},
   {cle:"description", label:"Description / note", type:"long"}
 ];
 
@@ -214,18 +210,12 @@ const peutDeplacer = () => mode === "partage" && mep;
 function carte(c, edit){
   const enf = ENFANTS[c.enfants], res = RESERVATION[c.reservation];
   const lien = lienSur(c.lien);
-  const tarifs = (c.tarif_adulte || c.tarif_enfant)
-    ? '<table style="margin-top:10px;"><tbody>' +
-        (c.tarif_adulte ? '<tr><td>Adulte</td><td class="num">' + esc(c.tarif_adulte) + '</td></tr>' : '') +
-        (c.tarif_enfant ? '<tr><td>Enfant</td><td class="num">' + esc(c.tarif_enfant) + '</td></tr>' : '') +
-      '</tbody></table>' : '';
   return '<div class="card">' +
     '<h3>' + esc(c.nom) + '</h3>' +
     '<div class="meta">' + esc(c.lieu || "") + (c.lieu && c.duree ? ' · ' : '') + (c.duree ? 'Compter ' + esc(c.duree) : '') + '</div>' +
     (c.description ? '<p>' + nl(c.description) + '</p>' : '') +
     (enf ? '<span class="tag ' + enf.cls + '">' + enf.label + '</span>' : '') +
     (res ? '<span class="tag ' + res.cls + '">' + res.label + '</span>' : '') +
-    tarifs +
     (lien ? '<p style="margin-top:12px;"><a href="' + esc(lien) + '" target="_blank" rel="noopener">Plus d\'infos →</a></p>' : '') +
     (itineraire(c.lieu) ? '<p style="margin-top:' + (lien ? '6' : '12') + 'px;">' + itineraire(c.lieu) + '</p>' : '') +
     (edit ? '<div class="actions"><button type="button" class="btn" data-act="edit" data-id="' + esc(c.id) + '">Modifier</button><button type="button" class="btn discret" data-act="del" data-id="' + esc(c.id) + '">Supprimer</button></div>' : '') +
