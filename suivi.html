@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <title>Suivi des tâches — Irlande du Nord</title>
-<link rel="stylesheet" href="css/style.css?v=47">
+<link rel="stylesheet" href="css/style.css?v=53">
 <style>
   .task-row input:disabled{cursor:not-allowed; opacity:0.55;}
   .btn{font:inherit; cursor:pointer; border-radius:var(--radius); padding:6px 12px; border:1px solid var(--amber); background:transparent; color:var(--amber);}
@@ -121,7 +121,8 @@ function taches(){
 function render(){
   const verrou = (mode === "partage" && !editeur);
   const edit = peutModifier();
-  const liste = taches();
+  const toutes = taches();
+  const liste = toutes.filter(t => !done[t.id]).concat(toutes.filter(t => done[t.id]));   // les tâches faites passent en bas
   const list = document.getElementById("task-list");
   list.innerHTML = "";
   liste.forEach(t => {
@@ -151,7 +152,6 @@ function render(){
   const doneCount = liste.filter(t => done[t.id]).length;
   document.getElementById("progress-fill").style.width = (total ? doneCount / total * 100 : 0) + "%";
   document.getElementById("progress-label").textContent = `${doneCount} / ${total} étapes terminées`;
-  if (verrou) statut("● Partagé avec la famille. Pour cocher, clique sur « Modifier » (en bas à droite) et entre le code familial.");
 }
 
 async function ecrireTache(id, valeur){
@@ -219,7 +219,6 @@ render();
       }
       render();
       statut(deCache ? "○ Dernières données reçues (en attente de connexion)." : "● Synchronisé avec toute la famille.");
-      if (mode === "partage" && !editeur) statut("● Partagé avec la famille. Pour cocher, clique sur « Modifier » (en bas à droite) et entre le code familial.");
     }, err => {
       mode = "local"; render();
       statut("Liste partagée indisponible (" + (err && err.code ? err.code : "erreur") + ") : les cases sont enregistrées sur cet appareil seulement.");
