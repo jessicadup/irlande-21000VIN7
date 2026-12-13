@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <title>Logements — Irlande du Nord</title>
-<link rel="stylesheet" href="css/style.css?v=57">
+<link rel="stylesheet" href="css/style.css?v=58">
 <style>
   body.logements{background:#0C0C0C;}
   /* Menu : mêmes liens, posés sur l'image, alignés à droite */
@@ -26,6 +26,22 @@
   .btn.discret{border-color:var(--stone); color:var(--stone);}
   .actions{margin-top:14px; display:flex; gap:8px; flex-wrap:wrap;}
   .ajout{margin-top:16px;}
+  /* Vote, favori et comparatif */
+  .barre{display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin:-6px 0 14px;}
+  .barre:empty{display:none;}
+  .tag.st-favori{color:var(--basalt); background:var(--amber); border-color:var(--amber);}
+  .vote-ligne{margin-top:12px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+  .btn.on{background:var(--amber); color:var(--basalt);}
+  .cmp-modal{position:fixed; inset:0; z-index:80; background:rgba(20,24,28,0.88); display:flex; align-items:flex-start; justify-content:center; padding:16px; overflow-y:auto;}
+  .cmp-box{background:var(--slate); border:1px solid rgba(139,154,150,0.3); border-radius:var(--radius); padding:20px; width:100%; max-width:980px; margin:auto;}
+  .cmp-tete{display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:12px;}
+  .cmp-tete h2{margin:0; font-size:1.3rem;}
+  .cmp-wrap{overflow-x:auto;}
+  .cmp-wrap table{margin-top:0;}
+  .cmp-wrap th, .cmp-wrap td{vertical-align:top; min-width:170px;}
+  .cmp-wrap th.cmp-l{position:sticky; left:0; z-index:1; background:var(--slate); min-width:110px; width:110px;}
+  .cmp-wrap td.best{color:var(--amber); font-weight:600;}
+  .cmp-nom{font-family:'Fraunces', serif; font-size:1rem; color:var(--fog); text-transform:none; letter-spacing:0;}
 
   /* Page figée : le fond, le menu et les titres ne bougent pas, seuls les cadres du centre défilent.
      --u = 1 unité de l'image (1376 px de large sur ordinateur, 768 px sur téléphone) */
@@ -123,6 +139,7 @@
       <section class="etape">
         <h2>Belfast</h2>
         <div class="meta" style="margin-bottom:16px;">4 nuits · du 11 au 15 avril</div>
+        <div class="barre" id="barre-belfast"></div>
         <div id="liste-belfast"></div>
         <div class="ajout" id="ajout-belfast"></div>
       </section>
@@ -130,6 +147,7 @@
       <section class="etape">
         <h2>Dublin</h2>
         <div class="meta" style="margin-bottom:16px;">1 nuit · le 15 avril</div>
+        <div class="barre" id="barre-dublin"></div>
         <div id="liste-dublin"></div>
         <div class="ajout" id="ajout-dublin"></div>
       </section>
@@ -202,7 +220,7 @@ let textes = lireCache("accueil");       // textes du fond, venant de la base (d
 let mep = false;         // code de mise en page saisi ? (déplacer les textes)
 let statutTemp = "";
 
-const cartes = () => fusionnerListe(ORIGINE, donnees);
+const cartes = () => fusionnerListe(ORIGINE, donnees).filter(c => !/^vote_/.test(c.id));   // les votes sont rangés dans le même document, pas des cartes
 const peutModifier = () => mode === "partage" && editeur && !!C;
 const txt = id => {
   const d = textes && textes[id];
@@ -217,7 +235,33 @@ const pos = id => {
 };
 const peutDeplacer = () => mode === "partage" && mep;
 
-function carte(c, edit){
+// ---------- Votes : une voix par personne et par ville, rangée sous « vote_<prénom>_<ville> » ----------
+const VOTANTS = [{id:"thib", nom:"Thib"}, {id:"jess", nom:"Jess"}, {id:"tony", nom:"Tony"}, {id:"aude", nom:"Aude"}];
+const CLE_VOTANT = "irlande_votant";
+let moi = "";   // qui vote sur cet appareil
+try{ const v = localStorage.getItem(CLE_VOTANT); if (VOTANTS.some(x => x.id === v)) moi = v; }catch(e){}
+const peutVoter = () => mode === "partage" && !!C;
+const choixDe = (votant, etape) => { const d = donnees && donnees["vote_" + votant + "_" + etape]; return (d && typeof d === "object" && typeof d.choix === "string") ? d.choix : ""; };
+// { <id du logement>: [votants] } pour une ville
+function votesDe(etape, ids){
+  const r = {};
+  VOTANTS.forEach(v => { const c = choixDe(v.id, etape); if (c && ids.indexOf(c) >= 0) (r[c] = r[c] || []).push(v); });
+  return r;
+}
+// Logement(s) en tête (égalité : tous marqués)
+function favoris(vm){
+  const max = Math.max(0, ...Object.keys(vm).map(k => vm[k].length));
+  return max > 0 ? Object.keys(vm).filter(k => vm[k].length === max) : [];
+}
+const noms = l => l.map(v => v.nom).join(", ");
+const texteVoix = l => l.length ? l.length + " voix · " + noms(l) : "";
+function boutonVote(c){
+  if (!peutVoter()) return "";
+  const mien = !!moi && choixDe(moi, c.etape) === c.id;
+  return '<button type="button" class="btn' + (mien ? ' on' : '') + '" data-act="vote" data-id="' + esc(c.id) + '" data-etape="' + esc(c.etape) + '">' + (mien ? 'Mon vote ✓' : 'Voter') + '</button>';
+}
+
+function carte(c, edit, votants, fav){
   const st = STATUTS[c.statut] || STATUTS.etude;
   const lien = lienSur(c.lien);
   const aTarif = typeof c.tarif === "number" && isFinite(c.tarif);
@@ -226,7 +270,8 @@ function carte(c, edit){
     '<div class="meta">' + esc(c.lieu || "") + '</div>' +
     (c.capacite ? '<p style="margin:0 0 8px;">' + nl(c.capacite) + '</p>' : '') +
     (c.note ? '<p class="small" style="margin:0 0 10px;">' + nl(c.note) + '</p>' : '') +
-    '<span class="tag ' + st.cls + '">' + st.label + '</span>' +
+    '<span class="tag ' + st.cls + '">' + st.label + '</span>' + (fav ? '<span class="tag st-favori">Favori</span>' : '') +
+    ((boutonVote(c) || votants.length) ? '<div class="vote-ligne">' + boutonVote(c) + '<span class="small">' + esc(texteVoix(votants)) + '</span></div>' : '') +
     '<div style="margin-top:12px; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">' +
       (aTarif ? '<span class="price">' + fmt(c.tarif) + ' <span class="small">au total</span></span>' : '<span class="small">Tarif à renseigner</span>') +
       (lien || itineraire(c.lieu) ? '<span style="display:flex; gap:14px; flex-wrap:wrap;">' +
@@ -258,13 +303,72 @@ function afficher(){
   document.getElementById("textes-b").innerHTML = html.b;
   ETAPES.forEach(e => {
     const liste = toutes.filter(c => c.etape === e.id);
+    const vm = votesDe(e.id, liste.map(c => c.id)), fav = favoris(vm);
+    document.getElementById("barre-" + e.id).innerHTML =
+      (liste.length >= 2 ? '<button type="button" class="btn" data-act="comparer" data-etape="' + e.id + '">Comparer</button>' : '') +
+      (moi && peutVoter() && liste.length ? '<span class="small">Tu votes en tant que <strong>' + esc(VOTANTS.find(v => v.id === moi).nom) + '</strong></span><button type="button" class="btn discret" data-act="qui">Changer</button>' : '');
     document.getElementById("liste-" + e.id).innerHTML = liste.length
-      ? liste.map(c => carte(c, edit)).join("")
+      ? liste.map(c => carte(c, edit, vm[c.id] || [], fav.indexOf(c.id) >= 0)).join("")
       : '<div class="empty-state"><strong>Aucune proposition pour l\'instant</strong>' + (edit ? 'Clique sur « Ajouter un logement » ci-dessous.' : 'Les annonces arriveront ici au fur et à mesure.') + '</div>';
     document.getElementById("ajout-" + e.id).innerHTML = edit ? '<button type="button" class="btn" data-act="add" data-etape="' + e.id + '">+ Ajouter un logement à ' + e.nom + '</button>' : "";
   });
   appliquerCadre();
+  majComparatif();
   majStatut();
+}
+
+// ---------- Comparatif : les logements d'une ville côte à côte ----------
+let cmpEtape = null;
+function majComparatif(){
+  let m = document.getElementById("cmp-modal");
+  if (!cmpEtape){ if (m) m.remove(); return; }
+  const e = ETAPES.find(x => x.id === cmpEtape);
+  const liste = cartes().filter(c => c.etape === cmpEtape);
+  if (!e || liste.length < 2){ cmpEtape = null; if (m) m.remove(); return; }
+  const vm = votesDe(cmpEtape, liste.map(c => c.id)), fav = favoris(vm);
+  const tarifs = liste.map(c => (typeof c.tarif === "number" && isFinite(c.tarif)) ? c.tarif : null);
+  const nums = tarifs.filter(t => t !== null), mini = nums.length >= 2 ? Math.min(...nums) : null;
+  const ligne = (label, cell, classe) => '<tr><th scope="row" class="cmp-l">' + label + '</th>' + liste.map((c, i) => { const r = cell(c, i); return '<td' + ((classe && classe(c, i)) ? ' class="best"' : '') + '>' + r + '</td>'; }).join("") + '</tr>';
+  const lien = c => lienSur(c.lien);
+  const html =
+    '<div class="cmp-box"><div class="cmp-tete"><h2>Comparatif · ' + esc(e.nom) + '</h2><button type="button" class="btn discret" data-act="fermer-cmp">Fermer</button></div>' +
+    '<div class="cmp-wrap"><table style="min-width:' + (130 + liste.length * 190) + 'px;"><thead><tr><th class="cmp-l"></th>' +
+    liste.map(c => '<th><span class="cmp-nom">' + esc(c.nom) + '</span>' + (fav.indexOf(c.id) >= 0 ? '<br><span class="tag st-favori" style="margin-top:6px;">Favori</span>' : '') + '</th>').join("") + '</tr></thead><tbody>' +
+    ligne("Ville / quartier", c => c.lieu ? esc(c.lieu) : "—") +
+    ligne("Tarif total", (c, i) => tarifs[i] === null ? "—" : fmt(tarifs[i]), (c, i) => mini !== null && tarifs[i] === mini) +
+    ligne("Par personne (8)", (c, i) => tarifs[i] === null ? "—" : fmt(tarifs[i] / 8), (c, i) => mini !== null && tarifs[i] === mini) +
+    ligne("Statut", c => { const st = STATUTS[c.statut] || STATUTS.etude; return '<span class="tag ' + st.cls + '">' + st.label + '</span>'; }) +
+    ligne("Capacité et équipements", c => c.capacite ? nl(c.capacite) : "—") +
+    ligne("Note", c => c.note ? nl(c.note) : "—") +
+    ligne("Votes", c => { const v = vm[c.id] || []; return boutonVote(c) + (v.length ? '<div class="small" style="margin-top:6px;">' + esc(texteVoix(v)) + '</div>' : ''); }) +
+    ligne("Annonce", c => lien(c) ? '<a href="' + esc(lien(c)) + '" target="_blank" rel="noopener">Voir l\'annonce →</a>' : "—") +
+    '</tbody></table></div></div>';
+  const scroll = m ? (m.querySelector(".cmp-wrap") || {}).scrollLeft || 0 : 0;
+  if (!m){ m = document.createElement("div"); m.id = "cmp-modal"; m.className = "cmp-modal"; document.body.appendChild(m); }
+  m.innerHTML = html;
+  const w = m.querySelector(".cmp-wrap"); if (w) w.scrollLeft = scroll;
+}
+
+// Choix de la personne qui vote (retenu sur cet appareil)
+function choisirVotant(apres){
+  if (!C) return;
+  C.ouvrirFormulaire({
+    titre: "Qui es-tu ?",
+    champs: [{cle:"qui", label:"Je suis", type:"choix", requis:true, options:[{v:"", l:"—"}].concat(VOTANTS.map(v => ({v:v.id, l:v.nom})))}],
+    valeurs: {qui: moi},
+    onValider: v => {
+      moi = v.qui;
+      try{ localStorage.setItem(CLE_VOTANT, moi); }catch(e){}
+      afficher();
+      if (apres) apres();
+    }
+  });
+}
+// Un appui sur « Voter » enregistre la voix ; un second appui sur le même logement la retire
+function voter(id, etape){
+  if (!peutVoter()) return;
+  if (!moi) return choisirVotant(() => voter(id, etape));
+  ecrire("vote_" + moi + "_" + etape, {choix: choixDe(moi, etape) === id ? "" : id});
 }
 
 async function ecrire(id, valeur){
@@ -328,12 +432,19 @@ function ouvrir(c){
 
 document.addEventListener("click", e => {
   const b = e.target.closest && e.target.closest("[data-act]");
-  if (!b || !peutModifier()) return;
+  if (!b){ if (e.target.id === "cmp-modal"){ cmpEtape = null; majComparatif(); } return; }
+  if (b.dataset.act === "vote") return voter(b.dataset.id, b.dataset.etape);
+  if (b.dataset.act === "comparer"){ cmpEtape = b.dataset.etape; return majComparatif(); }
+  if (b.dataset.act === "fermer-cmp"){ cmpEtape = null; return majComparatif(); }
+  if (b.dataset.act === "qui") return choisirVotant();
+  if (!peutModifier()) return;
   if (b.dataset.act === "add") return ouvrir({etape: b.dataset.etape});
   const c = cartes().find(x => x.id === b.dataset.id); if (!c) return;
   if (b.dataset.act === "edit") ouvrir(c);
   else if (b.dataset.act === "del" && window.confirm("Supprimer définitivement « " + (c.nom || "ce logement") + " » ?")) supprimer(c.id);
 });
+
+document.addEventListener("keydown", e => { if (e.key === "Escape" && cmpEtape && !document.querySelector(".cf-modal")){ cmpEtape = null; majComparatif(); } });
 
 // Textes du fond : un appui = modifier (code familial) ; glisser = déplacer (code de mise en page)
 let glisse = null;
