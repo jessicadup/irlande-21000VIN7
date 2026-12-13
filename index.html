@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <title>Irlande du Nord — Notre voyage</title>
-<link rel="stylesheet" href="css/style.css?v=57">
+<link rel="stylesheet" href="css/style.css?v=59">
 <style>
   body.accueil{background:#0B0B0B;}
   /* Menu : mêmes liens, posés sur l'image, alignés à droite */
@@ -16,7 +16,7 @@
   /* Image de fond : tous les textes sont du vrai texte posé dessus.
      --u = 1 unité de l'image (1376 px de large sur ordinateur, 768 px sur téléphone) */
   main.hero{--u:0.07267cqw; max-width:none; margin:0; padding:0; position:relative; width:100%; aspect-ratio:1376/768; container-type:inline-size;
-    background:url("fond-accueil.jpg?v=29") center / 100% 100% no-repeat;
+    background:url("fond-accueil.jpg?v=59") center / 100% 100% no-repeat;
     -webkit-mask-image:linear-gradient(to bottom, #000 95%, transparent); mask-image:linear-gradient(to bottom, #000 95%, transparent);}
   .etiquettes{position:absolute; inset:0; pointer-events:none;}
   .etq{position:absolute; transform:translate(-50%,-50%); white-space:nowrap; text-align:center; line-height:1.15;
@@ -60,7 +60,7 @@
 
   /* Téléphone : autre image (portrait), mêmes textes, positions propres à ce design */
   @media (max-width:700px){
-    main.hero{--u:0.13021cqw; aspect-ratio:768/1376; background-image:url("fond-accueil-m.jpg?v=29");
+    main.hero{--u:0.13021cqw; aspect-ratio:768/1376; background-image:url("fond-accueil-m.jpg?v=59");
       -webkit-mask-image:linear-gradient(to bottom, #000 97%, transparent); mask-image:linear-gradient(to bottom, #000 97%, transparent);}
   }
 </style>
@@ -105,31 +105,14 @@
 // Textes d'origine de l'Accueil (modifiables sur le site : les modifications de la base les remplacent)
 // Titre, dates et lien : y = hauteur du centre, sur une image de 1376 × 768
 const TITRES = [
-  {id:"t_titre", d:{x:151, y:163, s:52}, m:{x:50, y:229, s:80}, texte:"Notre voyage en\nIrlande du Nord"},
-  {id:"t_dates", d:{x:151, y:243, s:27}, m:{x:50, y:345, s:39}, texte:"11 au 16 Avril 2027"}
+  {id:"t_titre", d:{x:100, y:150, s:52}, m:{x:50, y:108, s:50}, texte:"Notre voyage en\nIrlande du Nord"},
+  {id:"t_dates", d:{x:100, y:230, s:27}, m:{x:50, y:192, s:32}, texte:"11 au 16 Avril 2027"}
 ];
 // Noms posés sur la carte : x, y = centre ; s = taille ; cls = couleur / style ; d = image ordinateur (1376 × 768), m = image téléphone (768 × 1376)
 const ETIQUETTES = [
-  {id:"e_giants",   cls:"blanc",  d:{x:880,  y:152, s:18}, m:{x:529, y:447,  s:18},   texte:"Giant's\nCauseway"},
-  {id:"e_carrick",  cls:"blanc",  d:{x:947,  y:198, s:18}, m:{x:601, y:497,  s:18},   texte:"Carrick-a-Rede"},
-  {id:"e_nord",     cls:"creme",  d:{x:1089, y:157, s:19}, m:{x:664, y:388,  s:22},   texte:"N"},
-  {id:"e_derry",    cls:"sombre", d:{x:674,  y:297, s:14}, m:{x:325, y:601,  s:14},   texte:"DERRY/LONDONDERRY\nWalls"},
-  {id:"e_dunluce",  cls:"sombre", d:{x:623,  y:352, s:16}, m:{x:270, y:660,  s:17},   texte:"Dunluce\nCastle"},
-  {id:"e_channel",  cls:"mer",    d:{x:1007, y:298, s:19}, m:{x:665, y:600,  s:21},   texte:"North\nChannel"},
-  {id:"e_antrim",   cls:"region", d:{x:848,  y:329, s:18}, m:{x:501, y:635,  s:17},   texte:"ANTRIM"},
-  {id:"e_tyrone",   cls:"region", d:{x:660,  y:399, s:18}, m:{x:310, y:712,  s:17},   texte:"TYRONE"},
-  {id:"e_belfast",  cls:"blanc",  d:{x:1016, y:396, s:19}, m:{x:675, y:706,  s:16},   texte:"BELFAST"},
-  {id:"e_titanic",  cls:"blanc",  d:{x:1037, y:426, s:13}, m:{x:702, y:737,  s:14.5}, texte:"Titanic Belfast\nCity Hall"},
-  {id:"e_lough",    cls:"lac",    d:{x:813,  y:442, s:15}, m:{x:483, y:770,  s:19},   texte:"Lough\nNeagh"},
-  {id:"e_glenariff",cls:"sombre", d:{x:581,  y:465, s:14}, m:{x:227, y:797,  s:15},   texte:"Glenariff"},
-  {id:"e_forest",   cls:"sombre", d:{x:643,  y:490, s:14}, m:{x:300, y:824,  s:15},   texte:"Glenariff\nForest"},
-  {id:"e_fermanagh",cls:"region", d:{x:547,  y:497, s:18}, m:{x:197, y:831,  s:18},   texte:"FERMANAGH"},
-  {id:"e_lakelands",cls:"sombre", d:{x:585,  y:545, s:14}, m:{x:241, y:884,  s:15},   texte:"Fermanagh\nLakelands"},
-  {id:"e_armagh",   cls:"region", d:{x:769,  y:534, s:18}, m:{x:436, y:870,  s:17},   texte:"ARMAGH"},
-  {id:"e_down",     cls:"region", d:{x:963,  y:501, s:18}, m:{x:643, y:834,  s:18},   texte:"DOWN"},
-  {id:"e_mourne",   cls:"sombre", d:{x:875,  y:612, s:14}, m:{x:546, y:955,  s:16},   texte:"Mourne\nMountains"},
-  {id:"e_sea",      cls:"mer",    d:{x:706,  y:668, s:19}, m:{x:421, y:1026, s:19},   texte:"Irish Sea"},
-  {id:"e_dublin",   cls:"blanc",  d:{x:905,  y:705, s:19}, m:{x:604, y:997,  s:19},   texte:"DUBLIN ↓"}
+  {id:"e_carrick",  cls:"blanc",  d:{x:930,  y:140, s:18}, m:{x:628, y:352, s:19},   texte:"Carrick-a-Rede"},
+  {id:"e_belfast",  cls:"sombre", d:{x:870,  y:306, s:19}, m:{x:598, y:536, s:17},   texte:"BELFAST"},
+  {id:"e_dublin",   cls:"blanc",  d:{x:905,  y:695, s:19}, m:{x:604, y:885, s:19},   texte:"DUBLIN ↓"}
 ];
 const MOBILE = window.matchMedia("(max-width:700px)");
 const place = t => MOBILE.matches ? t.m : t.d;
@@ -208,7 +191,7 @@ document.addEventListener("click", e => {
 // ---------- Compte à rebours jusqu'au décollage de Toulouse ----------
 const DEBUT = new Date(2026, 10, 22, 0, 0);    // début de l'organisation (départ de l'avion sur la ligne)
 const DEPART = new Date(2027, 3, 11, 13, 50);  // décollage de Toulouse
-const CD_POS = {d:{x:151, y:290, s:17, w:390}, m:{x:50, y:404, s:26, w:295}};   // x, y = coin haut-gauche ; s = taille ; w = largeur
+const CD_POS = {d:{x:100, y:278, s:17, w:320}, m:{x:50, y:222, s:24, w:300}};   // x, y = coin haut-gauche ; s = taille ; w = largeur
 const UNITES = ["dodos", "semaines", "heures", "minutes"];
 let uniteCd = 0, dernierCd = "", premierCd = true;
 const pl = (n, mot, aff) => (aff || n) + " " + mot + (n > 1 ? "s" : "");
