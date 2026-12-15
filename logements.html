@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <title>Logements — Irlande du Nord</title>
-<link rel="stylesheet" href="css/style.css?v=61">
+<link rel="stylesheet" href="css/style.css?v=62">
 <style>
   body.logements{background:#0C0C0C;}
   /* Menu : mêmes liens, posés sur l'image, alignés à droite */
@@ -14,10 +14,23 @@
   body.logements .nav-wrap{justify-content:flex-end;}
 
   .small{color:var(--stone); font-size:0.82rem;}
-  /* Une carte par ville : côte à côte sur ordinateur, l'une sous l'autre quand la place manque (téléphone) */
-  .etapes{display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:16px; align-items:start;}
-  .etape{background:rgba(20,24,28,0.35); border:1px solid rgba(139,154,150,0.3); border-radius:var(--radius); padding:18px;}
-  .etape h2{font-size:1.3rem; margin-bottom:4px;}
+  /* Une bande par ville, l'une sous l'autre ; les logements de la ville côte à côte (3 colonnes serrées au maximum) */
+  .colonne{container-type:inline-size;}
+  .etapes{display:flex; flex-direction:column; gap:16px;}
+  .etape{background:rgba(20,24,28,0.35); border:1px solid rgba(139,154,150,0.3); border-radius:var(--radius); padding:16px;}
+  .etape-tete{display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 14px; margin-bottom:12px;}
+  .etape-tete h2{font-size:1.3rem; margin:0;}
+  .etape-tete .meta{margin:0;}
+  .liste-log{display:grid; grid-template-columns:repeat(var(--n, 2), minmax(0, 1fr)); gap:10px; align-items:stretch;}
+  .liste-log .card{margin-top:0; padding:14px; display:flex; flex-direction:column; min-width:0;}
+  .liste-log .card h3{overflow-wrap:anywhere;}
+  .liste-log .card .bas{margin-top:auto; padding-top:12px; display:flex; justify-content:space-between; align-items:center; gap:8px 12px; flex-wrap:wrap;}
+  .liste-log .etiq{display:flex; flex-wrap:wrap; gap:6px;}
+  .liste-log .etiq .tag{margin-right:0;}
+  .liste-log .card.fav{border-color:var(--amber); box-shadow:inset 0 0 0 1px var(--amber);}
+  .liste-log .empty-state{grid-column:1 / -1;}
+  @container (max-width:760px){ .liste-log{grid-template-columns:repeat(min(var(--n, 2), 2), minmax(0, 1fr));} }
+  @container (max-width:560px){ .liste-log{grid-template-columns:minmax(0, 1fr);} }
   .tag.st-etude{color:var(--stone); border-color:var(--stone);}
   .tag.st-retenu{color:var(--amber); border-color:var(--amber);}
   .tag.st-reserve{color:var(--sea); border-color:var(--sea);}
@@ -56,7 +69,7 @@
   /* fenêtre plus large que l'image : bords fondus à gauche et à droite */
   .scene.etroit .toile{-webkit-mask-image:linear-gradient(to right, transparent, #000 5%, #000 95%, transparent), linear-gradient(to bottom, #000 96%, transparent);
     -webkit-mask-composite:source-in; mask-image:linear-gradient(to right, transparent, #000 5%, #000 95%, transparent), linear-gradient(to bottom, #000 96%, transparent); mask-composite:intersect;}
-  .defile, .cadre-mep{position:absolute; z-index:2; top:calc(170 * var(--u)); height:calc(380 * var(--u)); left:50%; transform:translateX(-50%); width:calc(820 * var(--u)); min-width:min(300px, 94vw); min-height:160px;}
+  .defile, .cadre-mep{position:absolute; z-index:2; top:calc(170 * var(--u)); height:calc(520 * var(--u)); left:50%; transform:translateX(-50%); width:calc(840 * var(--u)); min-width:min(300px, 94vw); min-height:160px;}
   /* cadre déplacé / redimensionné par la mise en page : x, y, largeur, hauteur enregistrés (en unités de l'image) */
   .defile.perso, .cadre-mep.perso{left:calc(var(--ox) + (var(--cx) - var(--cw) / 2) * var(--u)); top:calc(var(--cy) * var(--u)); width:calc(var(--cw) * var(--u)); height:calc(var(--ch) * var(--u));
     right:auto; bottom:auto; transform:none; min-width:0;}
@@ -137,16 +150,14 @@
     <div class="colonne">
       <div class="etapes">
       <section class="etape">
-        <h2>Belfast</h2>
-        <div class="meta" style="margin-bottom:16px;">4 nuits · du 11 au 15 avril</div>
+        <div class="etape-tete"><h2>Belfast</h2><div class="meta">4 nuits · du 11 au 15 avril</div></div>
         <div class="barre" id="barre-belfast"></div>
         <div id="liste-belfast"></div>
         <div class="ajout" id="ajout-belfast"></div>
       </section>
 
       <section class="etape">
-        <h2>Dublin</h2>
-        <div class="meta" style="margin-bottom:16px;">1 nuit · le 15 avril</div>
+        <div class="etape-tete"><h2>Dublin</h2><div class="meta">1 nuit · le 15 avril</div></div>
         <div class="barre" id="barre-dublin"></div>
         <div id="liste-dublin"></div>
         <div class="ajout" id="ajout-dublin"></div>
@@ -259,14 +270,14 @@ function carte(c, edit, votants, fav){
   const st = STATUTS[c.statut] || STATUTS.etude;
   const lien = lienSur(c.lien);
   const aTarif = typeof c.tarif === "number" && isFinite(c.tarif);
-  return '<div class="card">' +
+  return '<div class="card' + (fav ? ' fav' : '') + '">' +
     '<h3>' + esc(c.nom) + '</h3>' +
     '<div class="meta">' + esc(c.lieu || "") + '</div>' +
     (c.capacite ? '<p style="margin:0 0 8px;">' + nl(c.capacite) + '</p>' : '') +
     (c.note ? '<p class="small" style="margin:0 0 10px;">' + nl(c.note) + '</p>' : '') +
-    '<span class="tag ' + st.cls + '">' + st.label + '</span>' + (fav ? '<span class="tag st-favori">Favori</span>' : '') +
+    '<div class="etiq"><span class="tag ' + st.cls + '">' + st.label + '</span>' + (fav ? '<span class="tag st-favori">Favori</span>' : '') + '</div>' +
     ((boutonVote(c) || votants.length) ? '<div class="vote-ligne">' + boutonVote(c) + '<span class="small">' + esc(texteVoix(votants)) + '</span></div>' : '') +
-    '<div style="margin-top:12px; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">' +
+    '<div class="bas">' +
       (aTarif ? '<span class="price">' + fmt(c.tarif) + ' <span class="small">au total</span></span>' : '<span class="small">Tarif à renseigner</span>') +
       (lien || itineraire(c.lieu) ? '<span style="display:flex; gap:14px; flex-wrap:wrap;">' +
         (lien ? '<a href="' + esc(lien) + '" target="_blank" rel="noopener">Voir l\'annonce →</a>' : '') + itineraire(c.lieu) + '</span>' : '') +
@@ -301,7 +312,9 @@ function afficher(){
     document.getElementById("barre-" + e.id).innerHTML =
       (liste.length >= 2 ? '<button type="button" class="btn" data-act="comparer" data-etape="' + e.id + '">Comparer</button>' : '') +
       (moi && peutVoter() && liste.length ? '<span class="small">Tu votes en tant que <strong>' + esc(VOTANTS.find(v => v.id === moi).nom) + '</strong></span><button type="button" class="btn discret" data-act="qui">Changer</button>' : '');
-    document.getElementById("liste-" + e.id).innerHTML = liste.length
+    const zoneListe = document.getElementById("liste-" + e.id);
+    zoneListe.className = "liste-log"; zoneListe.style.setProperty("--n", Math.min(3, Math.max(2, liste.length)));
+    zoneListe.innerHTML = liste.length
       ? liste.map(c => carte(c, edit, vm[c.id] || [], fav.indexOf(c.id) >= 0)).join("")
       : '<div class="empty-state"><strong>Aucune proposition pour l\'instant</strong>' + (edit ? 'Clique sur « Ajouter un logement » ci-dessous.' : 'Les annonces arriveront ici au fur et à mesure.') + '</div>';
     document.getElementById("ajout-" + e.id).innerHTML = edit ? '<button type="button" class="btn" data-act="add" data-etape="' + e.id + '">+ Ajouter un logement à ' + e.nom + '</button>' : "";
@@ -455,7 +468,7 @@ const cadreSauve = () => {
 };
 const geoDefaut = () => MOBILE.matches
   ? {x:384, y:300, w:768, h:Math.round(scene.clientHeight / unite() - 676)}
-  : {x:688, y:170, w:820, h:380};
+  : {x:688, y:170, w:840, h:520};
 const geo = () => cadreSauve() || geoDefaut();
 function poserCadre(g){
   [document.getElementById("defile"), cadre].forEach(el => {
