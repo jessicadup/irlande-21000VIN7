@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <title>Logements — Irlande du Nord</title>
-<link rel="stylesheet" href="css/style.css?v=62">
+<link rel="stylesheet" href="css/style.css?v=63">
 <style>
   body.logements{background:#0C0C0C;}
   /* Menu : mêmes liens, posés sur l'image, alignés à droite */
@@ -24,6 +24,9 @@
   .liste-log{display:grid; grid-template-columns:repeat(var(--n, 2), minmax(0, 1fr)); gap:10px; align-items:stretch;}
   .liste-log .card{margin-top:0; padding:14px; display:flex; flex-direction:column; min-width:0;}
   .liste-log .card h3{overflow-wrap:anywhere;}
+  .tete-log{display:flex; align-items:flex-start; justify-content:space-between; gap:8px; margin-bottom:6px;}
+  .tete-log h3{margin:0; flex:1; min-width:0;}
+  .tete-log .btn{flex-shrink:0; padding:3px 10px; font-size:0.85rem;}
   .liste-log .card .bas{margin-top:auto; padding-top:12px; display:flex; justify-content:space-between; align-items:center; gap:8px 12px; flex-wrap:wrap;}
   .liste-log .etiq{display:flex; flex-wrap:wrap; gap:6px;}
   .liste-log .etiq .tag{margin-right:0;}
@@ -40,7 +43,9 @@
   .actions{margin-top:14px; display:flex; gap:8px; flex-wrap:wrap;}
   .ajout{margin-top:16px;}
   /* Vote, favori et comparatif */
-  .barre{display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin:-6px 0 14px;}
+  .barre{display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; margin:0;}
+  .etape-tete{align-items:center;}
+  .barre .btn{padding:4px 12px;}
   .barre:empty{display:none;}
   .tag.st-favori{color:var(--basalt); background:var(--amber); border-color:var(--amber);}
   .vote-ligne{margin-top:12px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
@@ -150,15 +155,13 @@
     <div class="colonne">
       <div class="etapes">
       <section class="etape">
-        <div class="etape-tete"><h2>Belfast</h2><div class="meta">4 nuits · du 11 au 15 avril</div></div>
-        <div class="barre" id="barre-belfast"></div>
+        <div class="etape-tete"><h2>Belfast</h2><div class="meta">4 nuits · du 11 au 15 avril</div><div class="barre" id="barre-belfast"></div></div>
         <div id="liste-belfast"></div>
         <div class="ajout" id="ajout-belfast"></div>
       </section>
 
       <section class="etape">
-        <div class="etape-tete"><h2>Dublin</h2><div class="meta">1 nuit · le 15 avril</div></div>
-        <div class="barre" id="barre-dublin"></div>
+        <div class="etape-tete"><h2>Dublin</h2><div class="meta">1 nuit · le 15 avril</div><div class="barre" id="barre-dublin"></div></div>
         <div id="liste-dublin"></div>
         <div class="ajout" id="ajout-dublin"></div>
       </section>
@@ -271,12 +274,12 @@ function carte(c, edit, votants, fav){
   const lien = lienSur(c.lien);
   const aTarif = typeof c.tarif === "number" && isFinite(c.tarif);
   return '<div class="card' + (fav ? ' fav' : '') + '">' +
-    '<h3>' + esc(c.nom) + '</h3>' +
+    '<div class="tete-log"><h3>' + esc(c.nom) + '</h3>' + boutonVote(c) + '</div>' +
     '<div class="meta">' + esc(c.lieu || "") + '</div>' +
     (c.capacite ? '<p style="margin:0 0 8px;">' + nl(c.capacite) + '</p>' : '') +
     (c.note ? '<p class="small" style="margin:0 0 10px;">' + nl(c.note) + '</p>' : '') +
     '<div class="etiq"><span class="tag ' + st.cls + '">' + st.label + '</span>' + (fav ? '<span class="tag st-favori">Favori</span>' : '') + '</div>' +
-    ((boutonVote(c) || votants.length) ? '<div class="vote-ligne">' + boutonVote(c) + '<span class="small">' + esc(texteVoix(votants)) + '</span></div>' : '') +
+    (votants.length ? '<div class="vote-ligne"><span class="small">' + esc(texteVoix(votants)) + '</span></div>' : '') +
     '<div class="bas">' +
       (aTarif ? '<span class="price">' + fmt(c.tarif) + ' <span class="small">au total</span></span>' : '<span class="small">Tarif à renseigner</span>') +
       (lien || itineraire(c.lieu) ? '<span style="display:flex; gap:14px; flex-wrap:wrap;">' +
