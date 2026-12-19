@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <title>Budget — Irlande du Nord</title>
-<link rel="stylesheet" href="css/style.css?v=57">
+<link rel="stylesheet" href="css/style.css?v=64">
 <style>
   .table-wrap{overflow-x:auto;}
   .table-wrap table{min-width:780px;}
@@ -60,6 +60,7 @@
       <a href="infos-pratiques.html">Infos pratiques</a>
       <a href="budget.html" class="active">Budget</a>
       <a href="suivi.html">Suivi</a>
+      <a href="blog.html">Blog</a>
     </nav>
   </div>
 </header>
@@ -428,7 +429,7 @@ afficher();
 // Connexion à la base en ligne (si elle n'est pas joignable, la page affiche les valeurs d'origine)
 (async function demarrer(){
   try{
-    P = await import("./partage.js?v=57");
+    P = await import("./partage.js?v=64");
     if (!(await P.connecter())) throw new Error("connexion impossible");
     editeur = P.estEditeur();
     P.installerBarre(ed => { editeur = ed; afficher(); });

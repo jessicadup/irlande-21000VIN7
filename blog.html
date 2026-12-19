@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Blog — Irlande du Nord</title>
+<link rel="stylesheet" href="css/style.css?v=64">
+<style>
+  .small{color:var(--stone); font-size:0.82rem;}
+  .btn{font:inherit; cursor:pointer; border-radius:var(--radius); padding:6px 12px; border:1px solid var(--amber); background:transparent; color:var(--amber);}
+  .btn:hover:not(:disabled){background:var(--amber); color:var(--basalt);}
+  .btn:disabled{opacity:0.5; cursor:default;}
+  .btn.discret{border-color:var(--stone); color:var(--stone);}
+  .actions{margin-top:14px; display:flex; gap:8px; flex-wrap:wrap;}
+  .ajout{margin-bottom:28px;}
+
+  /* Souvenirs : une carte par souvenir, photos en grille sous le texte */
+  .auteur{color:var(--sea); font-family:'JetBrains Mono',monospace; font-size:0.8rem; margin-bottom:8px;}
+  .texte-souvenir{margin:0 0 12px; max-width:68ch;}
+  .photos{display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:8px;}
+  .photo{display:block; padding:0; border:0; background:var(--basalt); border-radius:var(--radius); cursor:zoom-in; overflow:hidden; aspect-ratio:4/3;}
+  .photo img{display:block; width:100%; height:100%; object-fit:cover;}
+  .photo:focus-visible{outline:2px solid var(--amber); outline-offset:2px;}
+
+  /* Agrandissement d'une photo */
+  .bl-zoom{position:fixed; inset:0; z-index:90; background:rgba(12,12,12,0.94); display:flex; align-items:center; justify-content:center; padding:12px; cursor:zoom-out;}
+  .bl-zoom img{max-width:100%; max-height:100%; object-fit:contain;}
+
+  /* Fenêtre d'ajout / de modification */
+  .bl-modal{position:fixed; inset:0; z-index:80; background:rgba(20,24,28,0.85); display:flex; align-items:flex-start; justify-content:center; padding:16px; overflow-y:auto;}
+  .bl-box{background:var(--slate); border:1px solid rgba(139,154,150,0.3); border-radius:var(--radius); padding:24px; width:100%; max-width:520px; margin:auto;}
+  .bl-box h3{margin:0 0 14px;}
+  .bl-row{display:block; margin-bottom:12px;}
+  .bl-row > span{display:block; color:var(--stone); font-size:0.85rem; margin-bottom:4px;}
+  .bl-input{width:100%; padding:9px 12px; font:inherit; background:var(--basalt); color:var(--fog); border:1px solid var(--stone); border-radius:var(--radius);}
+  textarea.bl-input{resize:vertical;}
+  .bl-vignettes{display:grid; grid-template-columns:repeat(auto-fill, minmax(84px, 1fr)); gap:8px; margin:8px 0 0;}
+  .bl-vignettes:empty{display:none;}
+  .bl-vig{position:relative; aspect-ratio:1; background:var(--basalt); border-radius:var(--radius); overflow:hidden;}
+  .bl-vig img{width:100%; height:100%; object-fit:cover; display:block;}
+  .bl-vig button{position:absolute; top:3px; right:3px; width:26px; height:26px; padding:0; line-height:1; font-size:1rem; cursor:pointer; border-radius:50%; border:0; background:rgba(12,12,12,0.8); color:var(--fog);}
+  .bl-vig button:hover{background:var(--amber); color:var(--basalt);}
+  .bl-err{min-height:1.3em; color:var(--amber); font-size:0.85rem; margin:4px 0;}
+  .bl-actions{display:flex; justify-content:flex-end; gap:8px; margin-top:8px; flex-wrap:wrap;}
+  .bl-actions .bl-ok{background:var(--amber); color:var(--basalt);}
+  .bl-actions .bl-del{margin-right:auto;}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="nav-wrap">
+    <div class="brand"><span class="mark"></span> Irlande du Nord</div>
+    <input type="checkbox" id="menu-check" class="menu-check" aria-label="Ouvrir le menu">
+    <label for="menu-check" class="menu-btn">Menu</label>
+    <nav class="main-nav">
+      <a href="index.html">Accueil</a>
+      <a href="feuille-de-route.html">Feuille de route</a>
+      <a href="logements.html">Logements</a>
+      <a href="visites.html">Visites</a>
+      <a href="infos-pratiques.html">Infos pratiques</a>
+      <a href="budget.html">Budget</a>
+      <a href="suivi.html">Suivi</a>
+      <a href="blog.html" class="active">Blog</a>
+    </nav>
+  </div>
+</header>
+<div class="columns-divider"></div>
+
+<main>
+  <span class="page-kicker">Nos souvenirs</span>
+  <h1 class="page-title" style="margin-bottom:32px;">Blog</h1>
+
+  <div class="ajout" id="ajout"></div>
+  <div id="jours"></div>
+</main>
+
+<div class="columns-divider"></div>
+<footer>Site privé — lien non référencé, à ne partager qu'en famille</footer>
+
+<script>
+const JOURS = [{id:"j11", titre:"Dimanche 11 avril"}, {id:"j12", titre:"Lundi 12 avril"}, {id:"j13", titre:"Mardi 13 avril"}, {id:"j14", titre:"Mercredi 14 avril"}, {id:"j15", titre:"Jeudi 15 avril"}, {id:"j16", titre:"Vendredi 16 avril"}];
+const AUTEURS = ["Thib", "Jess", "Tony", "Aude", "David"];
+const TAILLE_MAX = 2400;   // côté le plus long d'une photo, en pixels
+const TEXTE_ERREUR = "Enregistrement impossible : réessaie dans un instant.";
+
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+const nl = s => esc(s).replace(/\n/g, "<br>");
+const urlSure = u => /^https:\/\//i.test(String(u || "").trim()) ? String(u).trim() : "";
+const nouvelId = () => "b" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+let P = null;             // module partage.js, une fois chargé
+let mode = "local";       // "local" = rien d'enregistré | "partage" = base en ligne
+let editeur = false;      // code familial saisi ?
+// Copie des dernières données reçues, gardée sur l'appareil : la page s'affiche tout de suite (écrite par partage.js)
+const lireCache = id => { try{ const t = localStorage.getItem("irlande_cache_" + id); return t ? JSON.parse(t) : null; }catch(e){ return null; } };
+let donnees = lireCache("blog");   // { <id de souvenir>: {jour, auteur, texte, photos:[{url, chemin}], cree} ou null }
+let statutTemp = "";
+
+const peutModifier = () => mode === "partage" && editeur && !!P && !!P.televerser;
+const photosDe = s => (Array.isArray(s.photos) ? s.photos : []).filter(p => p && typeof p === "object" && urlSure(p.url));
+function souvenirs(){
+  return Object.keys(donnees || {}).filter(k => donnees[k] && typeof donnees[k] === "object")
+    .map(k => Object.assign({id: k}, donnees[k]))
+    .sort((a, b) => (a.cree || 0) - (b.cree || 0));
+}
+
+function majStatut(){
+  if (!statutTemp) return;
+  const m = statutTemp; statutTemp = "";
+  if (P && P.avertir) P.avertir(m);
+}
+
+function carte(s, edit){
+  const photos = photosDe(s);
+  return '<div class="card">' +
+    (s.auteur ? '<div class="auteur">' + esc(s.auteur) + '</div>' : '') +
+    (s.texte ? '<p class="texte-souvenir">' + nl(s.texte) + '</p>' : '') +
+    (photos.length ? '<div class="photos">' + photos.map(p =>
+      '<button type="button" class="photo" data-act="zoom" data-src="' + esc(urlSure(p.url)) + '"><img src="' + esc(urlSure(p.url)) + '" alt="" loading="lazy"></button>').join("") + '</div>' : '') +
+    (edit ? '<div class="actions"><button type="button" class="btn" data-act="edit" data-id="' + esc(s.id) + '">Modifier</button><button type="button" class="btn discret" data-act="del" data-id="' + esc(s.id) + '">Supprimer</button></div>' : '') +
+  '</div>';
+}
+
+function afficher(){
+  const edit = peutModifier();
+  const toutes = souvenirs();
+  document.getElementById("ajout").innerHTML = edit ? '<button type="button" class="btn" data-act="add">+ Ajouter un souvenir</button>' : "";
+  const html = JOURS.map(j => {
+    const liste = toutes.filter(s => s.jour === j.id);
+    return liste.length ? '<div class="day-block"><h3>' + esc(j.titre) + '</h3>' + liste.map(s => carte(s, edit)).join("") + '</div>' : "";
+  }).join("");
+  document.getElementById("jours").innerHTML = html || '<div class="empty-state"><strong>Aucun souvenir pour l\'instant</strong></div>';
+  majStatut();
+}
+
+async function ecrire(id, valeur){
+  const avant = donnees ? donnees[id] : undefined;
+  donnees = Object.assign({}, donnees || {}); donnees[id] = valeur;
+  afficher();
+  try{ await P.fusionner("blog", {[id]: valeur}); statutTemp = ""; majStatut(); return true; }
+  catch(err){
+    if (avant === undefined) delete donnees[id]; else donnees[id] = avant;
+    statutTemp = TEXTE_ERREUR; afficher();
+    return false;
+  }
+}
+
+// Supprime des photos du stockage (sans bloquer si l'une échoue)
+async function effacerFichiers(photos){
+  for (const p of photos){ if (p && p.chemin){ try{ await P.supprimerFichier(p.chemin); }catch(e){} } }
+}
+async function supprimer(s){
+  if (await ecrire(s.id, null)) effacerFichiers(photosDe(s));
+}
+
+// Réduit une photo (côté le plus long = TAILLE_MAX) et la renvoie en JPEG
+async function reduire(fichier){
+  let img;
+  try{ img = await createImageBitmap(fichier, {imageOrientation: "from-image"}); }
+  catch(e){
+    img = await new Promise((ok, ko) => {
+      const i = new Image(), u = URL.createObjectURL(fichier);
+      i.onload = () => { URL.revokeObjectURL(u); ok(i); };
+      i.onerror = () => { URL.revokeObjectURL(u); ko(new Error("illisible")); };
+      i.src = u;
+    });
+  }
+  const l = img.width || img.naturalWidth, h = img.height || img.naturalHeight;
+  const k = Math.min(1, TAILLE_MAX / Math.max(l, h));
+  const c = document.createElement("canvas");
+  c.width = Math.max(1, Math.round(l * k)); c.height = Math.max(1, Math.round(h * k));
+  c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+  if (img.close) img.close();
+  const blob = await new Promise(ok => c.toBlob(ok, "image/jpeg", 0.85));
+  if (!blob) throw new Error("conversion impossible");
+  return blob;
+}
+
+// Jour proposé par défaut : celui d'aujourd'hui pendant le voyage, sinon le premier
+function jourParDefaut(){
+  const d = new Date();
+  if (d.getFullYear() === 2027 && d.getMonth() === 3 && d.getDate() >= 11 && d.getDate() <= 16) return "j" + d.getDate();
+  return "j11";
+}
+
+function ouvrirFormulaire(s){
+  const nouveau = !s.id;
+  const valeurs = nouveau ? {jour: jourParDefaut(), auteur: AUTEURS[0], texte: ""} : s;
+  let gardees = nouveau ? [] : photosDe(s).slice();   // photos déjà en ligne, à garder
+  const retirees = [];                                 // photos déjà en ligne, à retirer
+  const ajoutees = [];                                 // nouvelles photos choisies : {fichier, apercu}
+
+  const modal = document.createElement("div"); modal.className = "bl-modal";
+  const form = document.createElement("form"); form.className = "bl-box"; form.noValidate = true;
+  form.innerHTML =
+    '<h3>' + (nouveau ? "Ajouter un souvenir" : "Modifier le souvenir") + '</h3>' +
+    '<label class="bl-row"><span>Jour</span><select class="bl-input" name="jour">' + JOURS.map(j => '<option value="' + j.id + '">' + esc(j.titre) + '</option>').join("") + '</select></label>' +
+    '<label class="bl-row"><span>Auteur</span><select class="bl-input" name="auteur">' + AUTEURS.map(a => '<option value="' + esc(a) + '">' + esc(a) + '</option>').join("") + '</select></label>' +
+    '<label class="bl-row"><span>Texte</span><textarea class="bl-input" name="texte" rows="4"></textarea></label>' +
+    '<label class="bl-row"><span>Photos</span><input class="bl-input" type="file" name="photos" accept="image/*" multiple></label>' +
+    '<div class="bl-vignettes" id="bl-vig"></div>' +
+    '<div class="bl-err" role="alert" id="bl-err"></div>' +
+    '<div class="bl-actions"></div>';
+  const actions = form.querySelector(".bl-actions");
+  if (!nouveau) actions.innerHTML = '<button type="button" class="btn discret bl-del">Supprimer</button>';
+  actions.insertAdjacentHTML("beforeend", '<button type="button" class="btn discret bl-ann">Annuler</button><button type="submit" class="btn bl-ok">Enregistrer</button>');
+  modal.appendChild(form); document.body.appendChild(modal);
+
+  const champ = n => form.elements[n];
+  champ("jour").value = JOURS.some(j => j.id === valeurs.jour) ? valeurs.jour : "j11";
+  champ("auteur").value = AUTEURS.indexOf(valeurs.auteur) >= 0 ? valeurs.auteur : AUTEURS[0];
+  champ("texte").value = valeurs.texte || "";
+  const err = form.querySelector("#bl-err"), vig = form.querySelector("#bl-vig");
+  let occupe = false;
+
+  function dessinerVignettes(){
+    vig.innerHTML = "";
+    gardees.forEach((p, i) => {
+      const d = document.createElement("div"); d.className = "bl-vig";
+      d.innerHTML = '<img src="' + esc(urlSure(p.url)) + '" alt=""><button type="button" aria-label="Retirer la photo">×</button>';
+      d.querySelector("button").addEventListener("click", () => { if (occupe) return; retirees.push(gardees.splice(i, 1)[0]); dessinerVignettes(); });
+      vig.appendChild(d);
+    });
+    ajoutees.forEach((a, i) => {
+      const d = document.createElement("div"); d.className = "bl-vig";
+      d.innerHTML = '<img src="' + a.apercu + '" alt=""><button type="button" aria-label="Retirer la photo">×</button>';
+      d.querySelector("button").addEventListener("click", () => { if (occupe) return; URL.revokeObjectURL(a.apercu); ajoutees.splice(i, 1); dessinerVignettes(); });
+      vig.appendChild(d);
+    });
+  }
+  dessinerVignettes();
+  champ("photos").addEventListener("change", e => {
+    Array.from(e.target.files || []).forEach(f => { if (/^image\//.test(f.type) || !f.type) ajoutees.push({fichier: f, apercu: URL.createObjectURL(f)}); });
+    e.target.value = "";   // permet de rechoisir d'autres photos ensuite
+    err.textContent = "";
+    dessinerVignettes();
+  });
+
+  function fermer(){
+    document.removeEventListener("keydown", surTouche);
+    ajoutees.forEach(a => URL.revokeObjectURL(a.apercu));
+    modal.remove();
+  }
+  function surTouche(e){ if (e.key === "Escape" && !occupe) fermer(); }
+  document.addEventListener("keydown", surTouche);
+  form.querySelector(".bl-ann").addEventListener("click", () => { if (!occupe) fermer(); });
+  modal.addEventListener("click", e => { if (e.target === modal && !occupe) fermer(); });
+  const del = form.querySelector(".bl-del");
+  if (del) del.addEventListener("click", () => {
+    if (!occupe && window.confirm("Supprimer définitivement ce souvenir ?")){ fermer(); supprimer(s); }
+  });
+
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    if (occupe) return;
+    const texte = champ("texte").value.trim();
+    if (!texte && !gardees.length && !ajoutees.length){ err.textContent = "Ajoute au moins un texte ou une photo."; return; }
+    occupe = true; err.textContent = "";
+    const boutons = form.querySelectorAll("button, input, select, textarea");
+    boutons.forEach(b => { b.disabled = true; });
+    const id = nouveau ? nouvelId() : s.id;
+    const envoyees = [];
+    try{
+      for (let i = 0; i < ajoutees.length; i++){
+        err.textContent = "Envoi de la photo " + (i + 1) + " sur " + ajoutees.length + "…";
+        const blob = await reduire(ajoutees[i].fichier);
+        envoyees.push(await P.televerser("blog/" + id + "_" + Date.now().toString(36) + "_" + i + ".jpg", blob));
+      }
+      err.textContent = "";
+      const ok = await ecrire(id, {
+        jour: champ("jour").value, auteur: champ("auteur").value, texte: texte,
+        photos: gardees.concat(envoyees).map(p => ({url: p.url, chemin: p.chemin || ""})),
+        cree: nouveau ? Date.now() : (s.cree || 0)
+      });
+      if (!ok) throw new Error("enregistrement");
+      effacerFichiers(retirees);
+      fermer();
+    }catch(ex){
+      effacerFichiers(envoyees);   // on ne garde pas de photos orphelines
+      occupe = false;
+      boutons.forEach(b => { b.disabled = false; });
+      err.textContent = TEXTE_ERREUR;
+    }
+  });
+  champ("texte").addEventListener("input", () => { if (!occupe) err.textContent = ""; });
+  champ("texte").focus();
+}
+
+// ---------- Agrandissement d'une photo ----------
+function zoom(src){
+  const z = document.createElement("div"); z.className = "bl-zoom";
+  z.innerHTML = '<img src="' + esc(src) + '" alt="">';
+  const fermer = () => { document.removeEventListener("keydown", tou); z.remove(); };
+  const tou = e => { if (e.key === "Escape") fermer(); };
+  document.addEventListener("keydown", tou);
+  z.addEventListener("click", fermer);
+  document.body.appendChild(z);
+}
+
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("[data-act]");
+  if (!b) return;
+  if (b.dataset.act === "zoom") return zoom(b.dataset.src);
+  if (!peutModifier()) return;
+  if (b.dataset.act === "add") return ouvrirFormulaire({});
+  const s = souvenirs().find(x => x.id === b.dataset.id); if (!s) return;
+  if (b.dataset.act === "edit") ouvrirFormulaire(s);
+  else if (b.dataset.act === "del" && window.confirm("Supprimer définitivement ce souvenir ?")) supprimer(s);
+});
+
+afficher();
+
+// Connexion à la base en ligne (si elle n'est pas joignable, la page montre la dernière copie reçue)
+(async function demarrer(){
+  try{
+    P = await import("./partage.js?v=64");
+    if (!(await P.connecter())) throw new Error("connexion impossible");
+    editeur = P.estEditeur();
+    P.installerBarre(ed => { editeur = ed; afficher(); });
+    mode = "partage";
+    P.ecouter("blog", data => { donnees = data; afficher(); }, err => {
+      mode = "local";
+      statutTemp = "Blog partagé indisponible (" + (err && err.code ? err.code : "erreur") + ").";
+      afficher();
+    });
+  }catch(e){
+    mode = "local"; afficher();
+  }
+})();
+</script>
+</body>
+</html>

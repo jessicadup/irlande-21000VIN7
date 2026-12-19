@@ -20,7 +20,7 @@ const CODE_HASH_MEP = "4710bcb9c33dcd4e2fd877a179ba774a270eb8ca0ff8c064e3fcdaeeb
 const CLE_MEP = "irlande_miseenpage";
 
 export const _hooks = { importer: url => import(url) };
-let db = null, fs = null;
+let db = null, fs = null, app = null;
 
 // ---------- Connexion à la base ----------
 export async function connecter(){
@@ -28,7 +28,8 @@ export async function connecter(){
   try{
     const appMod = await _hooks.importer(FB + "firebase-app.js");
     fs = await _hooks.importer(FB + "firebase-firestore.js");
-    db = fs.getFirestore(appMod.initializeApp(firebaseConfig));
+    app = appMod.initializeApp(firebaseConfig);
+    db = fs.getFirestore(app);
     return true;
   }catch(e){
     console.warn("Base en ligne indisponible :", e);
@@ -57,6 +58,25 @@ export function ecouter(docId, onData, onErreur){
 export async function fusionner(docId, patch){
   if (!db) throw new Error("Base indisponible");
   await fs.setDoc(fs.doc(db, "voyage", docId), { data: patch, maj: new Date().toISOString() }, { merge: true });
+}
+
+// ---------- Photos (Firebase Storage, dossier blog/) ----------
+// Envoie une photo ; renvoie {url, chemin}. Le module Storage n'est chargé qu'à la première photo.
+let stMod = null;
+async function stockage(){
+  if (!db) throw new Error("Base indisponible");
+  if (!stMod) stMod = await _hooks.importer(FB + "firebase-storage.js");
+  return stMod;
+}
+export async function televerser(chemin, blob){
+  const st = await stockage();
+  const r = st.ref(st.getStorage(app), chemin);
+  await st.uploadBytes(r, blob, { contentType: blob.type || "image/jpeg" });
+  return { url: await st.getDownloadURL(r), chemin: chemin };
+}
+export async function supprimerFichier(chemin){
+  const st = await stockage();
+  await st.deleteObject(st.ref(st.getStorage(app), chemin));
 }
 
 // ---------- Code familial ----------

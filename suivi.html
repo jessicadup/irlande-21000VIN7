@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <title>Suivi des tâches — Irlande du Nord</title>
-<link rel="stylesheet" href="css/style.css?v=57">
+<link rel="stylesheet" href="css/style.css?v=64">
 <style>
   .task-row input:disabled{cursor:not-allowed; opacity:0.55;}
   .btn{font:inherit; cursor:pointer; border-radius:var(--radius); padding:6px 12px; border:1px solid var(--amber); background:transparent; color:var(--amber);}
@@ -30,6 +30,7 @@
       <a href="infos-pratiques.html">Infos pratiques</a>
       <a href="budget.html">Budget</a>
       <a href="suivi.html" class="active">Suivi</a>
+      <a href="blog.html">Blog</a>
     </nav>
   </div>
 </header>
@@ -207,7 +208,7 @@ render();
 // Connexion à la base en ligne (si elle n'est pas joignable, la page marche comme avant, sur cet appareil)
 (async function demarrer(){
   try{
-    P = await import("./partage.js?v=57");
+    P = await import("./partage.js?v=64");
     if (!(await P.connecter())) throw new Error("connexion impossible");
     try{ C = await import("./cartes.js?v=35"); }catch(e){ C = null; }
     editeur = P.estEditeur();
