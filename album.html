@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Album souvenir — Irlande du Nord</title>
+<link rel="stylesheet" href="css/style.css?v=65">
+<style>
+  /* À l'écran : barre d'actions, puis les pages de l'album posées comme des feuilles */
+  .barre-album{position:sticky; top:0; z-index:50; background:rgba(20,24,28,0.92); backdrop-filter:blur(6px); border-bottom:1px solid var(--slate);}
+  .barre-album .in{max-width:900px; margin:0 auto; padding:12px 16px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;}
+  .barre-album h1{font-size:1.15rem; margin:0;}
+  .barre-album .liens{display:flex; align-items:center; gap:14px; flex-wrap:wrap;}
+  .btn{font:inherit; cursor:pointer; border-radius:var(--radius); padding:6px 14px; border:1px solid var(--amber); background:transparent; color:var(--amber);}
+  .btn:hover:not(:disabled){background:var(--amber); color:var(--basalt);}
+  .btn:disabled{opacity:0.5; cursor:default;}
+
+  #album{max-width:210mm; margin:24px auto 64px; padding:0 8px;}
+  .feuille{background:#fff; color:#1c2328; padding:14mm; margin-bottom:20px; box-shadow:0 4px 24px rgba(0,0,0,0.5); font-family:'Fraunces', Georgia, serif; line-height:1.5;}
+  .feuille h1, .feuille h2{color:#1c2328;}
+
+  .couverture{min-height:260mm; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;}
+  .couverture h1{font-size:2.6rem; line-height:1.15; font-weight:600; margin:0 0 16px; max-width:14ch;}
+  .couverture p{margin:0; font-size:1.2rem; color:#4C7A73; font-family:'Work Sans', sans-serif;}
+  .couverture .filet{width:60px; height:3px; background:#E0A458; margin:0 0 24px;}
+
+  .jour h2{font-size:1.6rem; font-weight:600; margin:0 0 14px; padding-bottom:8px; border-bottom:2px solid #E0A458; break-after:avoid;}
+  .souvenir{margin-bottom:10mm;}
+  .souvenir p{margin:0 0 6px; font-size:1rem; max-width:70ch; break-inside:avoid;}
+  .souvenir .qui{font-family:'Work Sans', sans-serif; font-size:0.82rem; color:#6b7a76; margin-bottom:10px;}
+  .grille{font-size:0; margin:0 -1.5mm;}   /* font-size:0 : pas d'espace parasite entre les photos */
+  .grille figure{display:inline-block; vertical-align:top; width:50%; margin:0; padding:1.5mm; break-inside:avoid;}
+  .grille.seule figure{width:100%;}
+  .grille img{display:block; width:100%; height:auto; max-height:118mm; object-fit:contain; margin:0 auto;}
+  .grille.seule img{max-height:170mm;}
+  .vide{color:var(--stone); text-align:center; padding:48px 16px;}
+
+  @page{size:A4; margin:12mm;}
+  @media print{
+    body{background:#fff;}
+    .barre-album, footer, .columns-divider{display:none !important;}
+    #album{max-width:none; margin:0; padding:0;}
+    .feuille{box-shadow:none; margin:0; padding:0;}
+    .couverture{min-height:250mm; break-after:page;}
+    .jour{break-before:page;}
+    .jour:first-of-type{break-before:auto;}
+    .feuille, .grille img{-webkit-print-color-adjust:exact; print-color-adjust:exact;}
+  }
+</style>
+</head>
+<body>
+
+<div class="barre-album">
+  <div class="in">
+    <h1>Album souvenir</h1>
+    <div class="liens">
+      <a href="blog.html">Retour au blog</a>
+      <button type="button" class="btn" id="imprimer">Enregistrer en PDF</button>
+    </div>
+  </div>
+</div>
+
+<div id="album"></div>
+
+<script>
+const JOURS = [{id:"j11", titre:"Dimanche 11 avril"}, {id:"j12", titre:"Lundi 12 avril"}, {id:"j13", titre:"Mardi 13 avril"}, {id:"j14", titre:"Mercredi 14 avril"}, {id:"j15", titre:"Jeudi 15 avril"}, {id:"j16", titre:"Vendredi 16 avril"}];
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+const nl = s => esc(s).replace(/\n/g, "<br>");
+const urlSure = u => /^https:\/\//i.test(String(u || "").trim()) ? String(u).trim() : "";
+// Copie des dernières données reçues, gardée sur l'appareil (écrite par partage.js)
+const lireCache = id => { try{ const t = localStorage.getItem("irlande_cache_" + id); return t ? JSON.parse(t) : null; }catch(e){ return null; } };
+let donnees = lireCache("blog");
+let P = null;
+
+function photosDe(s){ return (Array.isArray(s.photos) ? s.photos : []).filter(p => p && typeof p === "object" && urlSure(p.url)); }
+
+// Contenu de l'album : si au moins une photo porte l'étoile, seules les photos étoilées sont gardées ; sinon, toutes
+function contenu(){
+  const tous = Object.keys(donnees || {}).filter(k => donnees[k] && typeof donnees[k] === "object")
+    .map(k => Object.assign({id: k}, donnees[k])).sort((a, b) => (a.cree || 0) - (b.cree || 0));
+  const filtre = tous.some(s => photosDe(s).some(p => p.gardee));
+  return tous.map(s => {
+    const photos = photosDe(s).filter(p => !filtre || p.gardee);
+    return {jour: s.jour, auteur: s.auteur, texte: (s.texte || "").trim(), photos: photos};
+  }).filter(s => s.texte || s.photos.length);
+}
+
+function afficher(){
+  const liste = contenu();
+  const zone = document.getElementById("album");
+  document.getElementById("imprimer").disabled = !liste.length;
+  if (!liste.length){
+    zone.innerHTML = '<div class="vide"><strong>Aucun souvenir pour l\'instant</strong></div>';
+    return;
+  }
+  let html = '<section class="feuille couverture"><div class="filet"></div><h1>Notre voyage en Irlande du Nord</h1><p>11 au 16 avril 2027</p></section>';
+  JOURS.forEach(j => {
+    const du = liste.filter(s => s.jour === j.id);
+    if (!du.length) return;
+    html += '<section class="feuille jour"><h2>' + esc(j.titre) + '</h2>' + du.map(s =>
+      '<div class="souvenir">' +
+        (s.texte ? '<p>' + nl(s.texte) + '</p>' : '') +
+        (s.auteur ? '<div class="qui">' + esc(s.auteur) + '</div>' : '') +
+        (s.photos.length ? '<div class="grille' + (s.photos.length === 1 ? ' seule' : '') + '">' + s.photos.map(p =>
+          '<figure><img src="' + esc(urlSure(p.url)) + '" alt=""></figure>').join("") + '</div>' : '') +
+      '</div>').join("") + '</section>';
+  });
+  zone.innerHTML = html;
+}
+
+// Le PDF part une fois toutes les photos chargées
+document.getElementById("imprimer").addEventListener("click", async () => {
+  const b = document.getElementById("imprimer");
+  b.disabled = true;
+  const imgs = Array.from(document.querySelectorAll("#album img"));
+  await Promise.all(imgs.map(i => i.complete ? Promise.resolve() : new Promise(r => { i.onload = i.onerror = r; })));
+  b.disabled = false;
+  window.print();
+});
+
+afficher();
+
+// Connexion à la base en ligne (si elle n'est pas joignable, on garde la dernière copie reçue)
+(async function demarrer(){
+  try{
+    P = await import("./partage.js?v=64");
+    if (!(await P.connecter())) throw new Error("connexion impossible");
+    P.ecouter("blog", data => { donnees = data; afficher(); }, () => {});
+  }catch(e){}
+})();
+</script>
+</body>
+</html>

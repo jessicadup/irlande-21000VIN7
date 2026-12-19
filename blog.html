@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <title>Blog — Irlande du Nord</title>
-<link rel="stylesheet" href="css/style.css?v=64">
+<link rel="stylesheet" href="css/style.css?v=65">
 <style>
   .small{color:var(--stone); font-size:0.82rem;}
   .btn{font:inherit; cursor:pointer; border-radius:var(--radius); padding:6px 12px; border:1px solid var(--amber); background:transparent; color:var(--amber);}
@@ -22,6 +22,11 @@
   .photo{display:block; padding:0; border:0; background:var(--basalt); border-radius:var(--radius); cursor:zoom-in; overflow:hidden; aspect-ratio:4/3;}
   .photo img{display:block; width:100%; height:100%; object-fit:cover;}
   .photo:focus-visible{outline:2px solid var(--amber); outline-offset:2px;}
+  .cellule{position:relative;}
+  .etoile{position:absolute; top:4px; right:4px; width:30px; height:30px; padding:0; line-height:1; font-size:1.05rem; cursor:pointer; border-radius:50%; border:0; background:rgba(12,12,12,0.78); color:var(--fog);}
+  .etoile:hover{background:rgba(12,12,12,0.95);}
+  .etoile.on{color:var(--amber);}
+  .etoile:focus-visible{outline:2px solid var(--amber); outline-offset:2px;}
 
   /* Agrandissement d'une photo */
   .bl-zoom{position:fixed; inset:0; z-index:90; background:rgba(12,12,12,0.94); display:flex; align-items:center; justify-content:center; padding:12px; cursor:zoom-out;}
@@ -113,12 +118,16 @@ function majStatut(){
 }
 
 function carte(s, edit){
-  const photos = photosDe(s);
+  const brutes = Array.isArray(s.photos) ? s.photos : [];
+  const photos = [];
+  brutes.forEach((p, i) => { if (p && typeof p === "object" && urlSure(p.url)) photos.push({p: p, i: i}); });
   return '<div class="card">' +
     (s.auteur ? '<div class="auteur">' + esc(s.auteur) + '</div>' : '') +
     (s.texte ? '<p class="texte-souvenir">' + nl(s.texte) + '</p>' : '') +
-    (photos.length ? '<div class="photos">' + photos.map(p =>
-      '<button type="button" class="photo" data-act="zoom" data-src="' + esc(urlSure(p.url)) + '"><img src="' + esc(urlSure(p.url)) + '" alt="" loading="lazy"></button>').join("") + '</div>' : '') +
+    (photos.length ? '<div class="photos">' + photos.map(x =>
+      '<div class="cellule"><button type="button" class="photo" data-act="zoom" data-src="' + esc(urlSure(x.p.url)) + '"><img src="' + esc(urlSure(x.p.url)) + '" alt="" loading="lazy"></button>' +
+      (edit ? '<button type="button" class="etoile' + (x.p.gardee ? ' on' : '') + '" data-act="etoile" data-id="' + esc(s.id) + '" data-i="' + x.i + '" title="À garder dans l\'album" aria-pressed="' + (x.p.gardee ? 'true' : 'false') + '">' + (x.p.gardee ? '★' : '☆') + '</button>' : '') +
+      '</div>').join("") + '</div>' : '') +
     (edit ? '<div class="actions"><button type="button" class="btn" data-act="edit" data-id="' + esc(s.id) + '">Modifier</button><button type="button" class="btn discret" data-act="del" data-id="' + esc(s.id) + '">Supprimer</button></div>' : '') +
   '</div>';
 }
@@ -126,7 +135,8 @@ function carte(s, edit){
 function afficher(){
   const edit = peutModifier();
   const toutes = souvenirs();
-  document.getElementById("ajout").innerHTML = edit ? '<button type="button" class="btn" data-act="add">+ Ajouter un souvenir</button>' : "";
+  document.getElementById("ajout").innerHTML = (edit ? '<button type="button" class="btn" data-act="add">+ Ajouter un souvenir</button> ' : '') +
+    (toutes.length ? '<a class="btn' + (edit ? ' discret' : '') + '" href="album.html" style="display:inline-block; text-decoration:none;">Préparer l\'album</a>' : '');
   const html = JOURS.map(j => {
     const liste = toutes.filter(s => s.jour === j.id);
     return liste.length ? '<div class="day-block"><h3>' + esc(j.titre) + '</h3>' + liste.map(s => carte(s, edit)).join("") + '</div>' : "";
@@ -271,7 +281,7 @@ function ouvrirFormulaire(s){
       err.textContent = "";
       const ok = await ecrire(id, {
         jour: champ("jour").value, auteur: champ("auteur").value, texte: texte,
-        photos: gardees.concat(envoyees).map(p => ({url: p.url, chemin: p.chemin || ""})),
+        photos: gardees.concat(envoyees).map(p => p.gardee ? {url: p.url, chemin: p.chemin || "", gardee: true} : {url: p.url, chemin: p.chemin || ""}),
         cree: nouveau ? Date.now() : (s.cree || 0)
       });
       if (!ok) throw new Error("enregistrement");
@@ -299,11 +309,26 @@ function zoom(src){
   document.body.appendChild(z);
 }
 
+// Étoile : la photo est (ou n'est plus) à garder dans l'album
+function basculerEtoile(id, i){
+  const s = souvenirs().find(x => x.id === id);
+  if (!s || !Array.isArray(s.photos) || !s.photos[i]) return;
+  const photos = s.photos.map((p, k) => {
+    if (k !== i) return p;
+    const n = {url: p.url, chemin: p.chemin || ""};
+    if (!p.gardee) n.gardee = true;
+    return n;
+  });
+  const obj = Object.assign({}, donnees[id], {photos: photos});
+  ecrire(id, obj);
+}
+
 document.addEventListener("click", e => {
   const b = e.target.closest && e.target.closest("[data-act]");
   if (!b) return;
   if (b.dataset.act === "zoom") return zoom(b.dataset.src);
   if (!peutModifier()) return;
+  if (b.dataset.act === "etoile") return basculerEtoile(b.dataset.id, Number(b.dataset.i));
   if (b.dataset.act === "add") return ouvrirFormulaire({});
   const s = souvenirs().find(x => x.id === b.dataset.id); if (!s) return;
   if (b.dataset.act === "edit") ouvrirFormulaire(s);
